@@ -60,7 +60,8 @@ jobs:
     if: needs.version.outputs.release == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      # A flaky asset (e.g. the arm64 macOS build) must not discard the others.
+      fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest,    asset: trackfetch-linux-x86_64,         binary: dist/trackfetch }

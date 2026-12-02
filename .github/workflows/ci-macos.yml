@@ -1,0 +1,56 @@
+name: CI macOS (non-blocking)
+
+# Kept separate from ci.yml on purpose: ci.yml is the release gate that
+# release.yml calls on every push to master, and GitHub's macOS arm64 hosted
+# pool can leave a job queued for ~15 minutes before cancelling it. A macOS
+# job that never gets a runner must never block a release, so failures here
+# are informational only — the release pipeline does not depend on this file.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    # Nightly safety net: catches macOS-only breakage even if no push happened.
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A burst of pushes should not pile up jobs in an already congested pool.
+  group: ci-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (py${{ matrix.python }}, macos-latest)
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install package
+        run: pip install ".[test]"
+      - name: CLI responds
+        run: trackfetch --help
+      - name: Tests
+        run: pytest --cov=trackfetch --cov-report=term-missing --cov-fail-under=95
+
+  nix:
+    name: nix (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Build
+        run: nix build -L
+      - name: CLI responds
+        run: ./result/bin/trackfetch --help

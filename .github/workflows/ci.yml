@@ -19,8 +19,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # macOS is intentionally absent: it runs in the non-blocking ci-macos.yml
+      # so a busy arm64 runner pool can never stall this release gate.
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.14"]
     steps:
       - uses: actions/checkout@v7
@@ -40,8 +42,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # The darwin build lives in the non-blocking ci-macos.yml.
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
