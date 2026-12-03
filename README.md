@@ -195,7 +195,7 @@ trackfetch [-h] [-v] [--track ARTIST - TITLE ...] [-o OUTPUT] [--config CONFIG] 
 | `INPUT` | optional | Text file with one `Artist - Title` per line, or an inline `Artist - Title` track. Can also be set in the [config file](#configuration-file). |
 | `--track` | — | Track to download inline, `Artist - Title`. Can be given several times. |
 | `-o`, `--output` | current directory | Folder to save the files in. It's created if it doesn't exist. |
-| `-v`, `--version` | — | Show the installed version and exit. |
+| `-v`, `--version`, `--ver` | — | Show the installed version and exit. |
 | `--config` | auto-detected | Path to a [config file](#configuration-file). |
 | `-f`, `--format` | `mp3` | Audio format: `mp3`, `m4a` or `opus`. See [Audio formats](#audio-formats). |
 | `--title-only` | off | Name files `Title.m4a` instead of `Artist - Title.m4a` |

@@ -250,6 +250,7 @@ def _add_behavior_args(group):
     group.add_argument(
         "-v",
         "--version",
+        "--ver",
         action="version",
         version=f"trackfetch {VERSION}",
         help="Show the version and exit",
