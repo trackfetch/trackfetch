@@ -2,7 +2,7 @@ import spotipy
 from conftest import FakeSpotify, make_track
 from spotipy.exceptions import SpotifyException
 
-import trackfetch as m
+import src as m
 
 
 class TestGetSpotify:

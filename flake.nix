@@ -48,7 +48,7 @@
 
           nativeCheckInputs = [ pkgs.python3Packages.pytestCheckHook ];
 
-          pythonImportsCheck = [ "trackfetch" ];
+          pythonImportsCheck = [ "src" ];
 
           meta = {
             description = "Turn a text file of songs into tagged MP3s using Spotify metadata and YouTube audio";

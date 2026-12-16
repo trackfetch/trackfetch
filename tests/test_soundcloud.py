@@ -3,9 +3,9 @@ import subprocess
 
 import pytest
 
-import trackfetch as m
-from trackfetch import soundcloud
-from trackfetch.errors import SoundcloudError
+import src as m
+from src import soundcloud
+from src.errors import SoundcloudError
 
 # Captured before the autouse fixture replaces the module attribute.
 real_details = soundcloud.soundcloud_track_details
@@ -1238,8 +1238,7 @@ class TestArtistSuffixes:
 
 class TestTitleScoringInternals:
     def test_latin_tokens_that_match_exactly_are_used(self):
-        # Both sides transliterate to the same tokens, so the contiguous
-        # Latin path is what produces the score.
+        # Both sides transliterate to the same tokens.
         scored = m.score_candidate(
             m.parse_search_result(entry("1", "Pornofilmy - Pesnia", uploader="x")),
             "Порнофильмы",
@@ -1317,8 +1316,7 @@ class TestNonInteractiveAmbiguity:
     def test_skip_mode_does_not_download(self, monkeypatch):
         self.ambiguous_search(monkeypatch)
 
-        # No chooser: this is what a nohup/cron run looks like. Under a
-        # pipe sys.stdin.isatty() is False, so nothing is downloaded.
+        # No chooser, like under nohup/cron.
         result = fallback(
             "Artist",
             "Song",

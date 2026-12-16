@@ -738,7 +738,7 @@ Raise `--delay`, for example to `3`. Stopped runs continue where they left off.
 ```bash
 pip install -e ".[test]" ruff
 ruff check .
-pytest --cov=trackfetch
+pytest --cov=src
 ```
 
 The tests stub every network and subprocess call, so they run offline in under a second. To build a standalone binary yourself, run `pip install pyinstaller && pyinstaller trackfetch.spec`; it ends up in `dist/`.

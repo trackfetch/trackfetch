@@ -1,13 +1,10 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-"""The help output must stay compact, aligned and color-independent."""
-
 import re
 
 import pytest
 
-from trackfetch import colors
-from trackfetch.cli import build_parser
-from trackfetch.ui.helpfmt import HELP_POSITION, strip_ansi
+from src import colors
+from src.cli import build_parser
+from src.ui.helpfmt import HELP_POSITION, strip_ansi
 
 WIDTHS = (80, 100, 140)
 
@@ -182,7 +179,7 @@ class TestHelpOutput:
 
     @pytest.mark.parametrize("flag", ("-v", "--version"))
     def test_version_prints_and_exits(self, capsys, flag):
-        from trackfetch.config_pkg.constants import VERSION
+        from src.config_pkg.constants import VERSION
 
         with pytest.raises(SystemExit) as exc:
             build_parser().parse_args([flag])
@@ -374,7 +371,7 @@ class TestColorStability:
 
         def run(mode):
             return subprocess.run(
-                [sys.executable, "-m", "trackfetch", "-h", "--color", mode],
+                [sys.executable, "-m", "src", "-h", "--color", mode],
                 capture_output=True,
                 text=True,
                 env=env,
@@ -450,7 +447,7 @@ def cli_help(args, env_extra=None, width=100):
     env.update(env_extra or {})
 
     return subprocess.run(
-        [sys.executable, "-m", "trackfetch", *args],
+        [sys.executable, "-m", "src", *args],
         capture_output=True,
         text=True,
         env=env,
@@ -474,7 +471,7 @@ class TestThemeRoles:
             assert role in colors.ROLES
 
     def test_unknown_custom_role_is_rejected(self, tmp_path):
-        from trackfetch import themes
+        from src import themes
 
         path = tmp_path / "themes.ini"
         path.write_text("[mine]\nnotarole = #fff\n", encoding="utf-8")

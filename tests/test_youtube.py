@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-import trackfetch as m
+import src as m
 
 
 def completed(stdout="", returncode=0, stderr=None):

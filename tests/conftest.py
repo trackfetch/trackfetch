@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from trackfetch.ui import colors  # noqa: E402
+from src.ui import colors  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -33,7 +33,7 @@ def reset_color_state():
 @pytest.fixture(autouse=True)
 def assume_ffmpeg_available(monkeypatch):
     """Keep the suite independent of the host's FFmpeg installation."""
-    from trackfetch.core import dependencies
+    from src.core import dependencies
 
     real_which = dependencies.shutil.which
 
@@ -100,8 +100,8 @@ def metadata():
 @pytest.fixture
 def make_ctx():
     """Build a RunContext with test-friendly defaults."""
-    import trackfetch
-    from trackfetch.config_pkg.constants import DEFAULT_AUDIO_QUALITY
+    import src
+    from src.config_pkg.constants import DEFAULT_AUDIO_QUALITY
 
     def build(**overrides):
         values = {
@@ -118,11 +118,11 @@ def make_ctx():
         values.update(overrides)
 
         if values["source_config"] is None:
-            values["source_config"] = trackfetch.build_source_config(None, {})
+            values["source_config"] = src.build_source_config(None, {})
 
         if values["lyrics_type"] is None:
             values["lyrics_type"] = values["source_config"].lyrics_type
 
-        return trackfetch.RunContext(**values)
+        return src.RunContext(**values)
 
     return build

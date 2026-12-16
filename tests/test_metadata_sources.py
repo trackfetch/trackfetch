@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import requests
 
-import trackfetch as m
-from trackfetch import process_song
+import src as m
+from src import process_song
 
 
 def make_args(**overrides):
@@ -1729,8 +1729,7 @@ class TestRateLimitPolicy:
         interval = m.PROVIDER_DEFAULTS["itunes"]["min_interval"]
 
         assert interval == 3.5
-        # The Search API allows about 20 calls per minute; 20 * interval
-        # must cover a full minute.
+        # Search API allows ~20 calls/minute.
         assert interval * 20 >= 60
 
     def test_itunes_default_interval_is_enforced(self, monkeypatch):
@@ -2392,12 +2391,6 @@ class TestYoutubeFallback:
         )
         config = make_config([], none_selected=True)
 
-        # The default FakeSession() has no queued responses: lyrics are
-        # disabled for this test because make_config cannot turn them off
-        # through make_args; instead the empty session's IndexError is the
-        # historical behaviour that the old broad except used to swallow.
-        # Disable lyrics by giving the runtime a session that returns no
-        # usable lyrics without raising.
         class EmptyLyricsSession:
             def get(self, url, **kwargs):
                 response = FakeResponse([])

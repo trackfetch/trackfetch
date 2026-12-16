@@ -4,7 +4,7 @@
 
 TrackFetch used to be one `trackfetch.py` module. It is now a small package
 with one responsibility per module. The public API is still available from
-`import trackfetch`, so the console script and existing integrations keep
+`import src`, so the console script and existing integrations keep
 working.
 
 ## Module map
@@ -14,9 +14,9 @@ import the focused module directly or use the public facade (`import
 trackfetch`), which re-exports the documented names.
 
 ```
-trackfetch/
+src/
 ├── __init__.py          Public facade and re-exports
-├── __main__.py          python -m trackfetch
+├── __main__.py          python -m src
 ├── _lazy.py             Lazy name/submodule maps for the facade
 ├── cli.py               Parser composition, help setup and entry point
 ├── cli_options.py       Argument groups and option definitions
@@ -172,7 +172,7 @@ flowchart TD
 ```
 
 Read it top to bottom: each row may use only the rows below it. The
-`Interface` row (`cli.py`, `cli_options.py`, the `trackfetch/__init__.py`
+`Interface` row (`cli.py`, `cli_options.py`, the `src/__init__.py`
 facade and `ui/themes.py`) is the only place that knows the whole graph.
 `core/runner.py` receives `process_song` as a parameter instead of importing
 `cli.py`, so nothing imports upward into the CLI.
@@ -213,16 +213,16 @@ exist.
   `SourceConfig`, creates the runtime and hands the song list to
   `core/runner.run_songs`, which owns the loop, the done/failed logs and the
   summary. Parser options live in `cli_options.py`; `cli.py` composes them.
-- **Public names stay re-exported from `trackfetch/__init__.py`.** Tests and
-  external code can keep using `trackfetch.normalize(...)`, while new code
+- **Public names stay re-exported from `src/__init__.py`.** Tests and
+  external code can keep using `src.normalize(...)`, while new code
   can import from the focused module directly.
 
 ## Adding a metadata provider
 
-1. Create `trackfetch/providers/<name>.py` with a function that accepts
+1. Create `src/providers/<name>.py` with a function that accepts
    `(runtime, artist, title, config)` and returns a list of candidate dicts.
-2. Register it in `trackfetch/providers/registry.py`.
+2. Register it in `src/providers/registry.py`.
 3. Add the provider to `METADATA_PROVIDERS`, `PROVIDER_DEFAULTS` and
-   `PROVIDER_OPTIONS` in `trackfetch/config_pkg/constants.py`.
-4. Re-export the provider function from `trackfetch/__init__.py` if it
+   `PROVIDER_OPTIONS` in `src/config_pkg/constants.py`.
+4. Re-export the provider function from `src/__init__.py` if it
    should be part of the public API.

@@ -9,7 +9,7 @@ from mutagen.id3 import ID3, TIT2
 from mutagen.mp4 import MP4, MP4Cover
 from mutagen.oggopus import OggOpus
 
-import trackfetch as m
+import src as m
 
 JPEG = b"\xff\xd8\xff\xe0fake-jpeg"
 PNG = b"\x89PNG\r\n\x1a\nfake-png"

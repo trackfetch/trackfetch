@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from trackfetch import colors
+from src import colors
 
 
 class FakeStream:

@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['trackfetch/__main__.py'],
+    ['src/__main__.py'],
     pathex=[],
     binaries=[],
     datas=[],

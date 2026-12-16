@@ -1,6 +1,6 @@
 import pytest
 
-import trackfetch as m
+import src as m
 
 
 class TestNormalize:

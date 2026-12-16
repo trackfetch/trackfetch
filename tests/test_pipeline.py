@@ -9,8 +9,8 @@ from mutagen.id3 import ID3
 from mutagen.mp4 import MP4
 from mutagen.oggopus import OggOpus
 
-import trackfetch as m
-from trackfetch import process_song
+import src as m
+from src import process_song
 
 
 @pytest.fixture
@@ -709,7 +709,7 @@ class TestMain:
             encoding="utf-8"
         ) == "Bad - Song | no YouTube result\n"
 
-        # Second run: the completed song is skipped without touching Spotify or YouTube.
+        # Completed song is skipped on the second run.
         pipeline["searched"].clear()
         run_cli(monkeypatch, songs, "-o", out, "--delay", "0")
         log = capsys.readouterr().out
@@ -900,7 +900,7 @@ class TestSoundcloudFallbackIntegration:
     @pytest.fixture(autouse=True)
     def offline(self, monkeypatch):
         """Never touch live SoundCloud; individual tests override as needed."""
-        from trackfetch import soundcloud
+        from src import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
@@ -915,7 +915,7 @@ class TestSoundcloudFallbackIntegration:
     )
 
     def prepare(self, pipeline, monkeypatch, age_restricted):
-        from trackfetch import soundcloud
+        from src import soundcloud
 
         soundcloud.reset_attempts()
         state = {"downloads": 0, "urls": []}
@@ -1291,8 +1291,7 @@ class TestSoundcloudFallbackIntegration:
             "One More Time",
         ) == (True, "downloaded")
 
-        # The provider had no artwork in this pipeline fixture, so the largest
-        # SoundCloud thumbnail is used.
+        # No provider artwork, so fall back to the SoundCloud thumbnail.
         assert "https://i1.sndcdn.com/large.jpg" in cover_urls
         assert (tmp_path / "Daft Punk - One More Time.mp3").exists()
         assert ID3(tmp_path / "Daft Punk - One More Time.mp3").getall("APIC")
@@ -1475,7 +1474,7 @@ class TestSoundcloudTrigger:
         return m.build_source_config(argparse.Namespace(**values), {})
 
     def setup_soundcloud(self, monkeypatch, approved=True):
-        from trackfetch import soundcloud
+        from src import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
@@ -1833,7 +1832,7 @@ class TestMusicPriority:
         return data
 
     def setup_soundcloud(self, monkeypatch, results=None):
-        from trackfetch import soundcloud
+        from src import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
@@ -2055,7 +2054,7 @@ class TestSourceOrderAndTriggers:
         youtube_error,
         make_ctx,
     ):
-        from trackfetch import soundcloud
+        from src import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(

@@ -1,10 +1,7 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the TrackFetch exception hierarchy."""
-
 import pytest
 
-import trackfetch as m
-from trackfetch.errors import (
+import src as m
+from src.errors import (
     ConfigError,
     CoverError,
     ProviderAuthError,

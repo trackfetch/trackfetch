@@ -1,9 +1,6 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for the shared scoring constants and string-based enums."""
-
-import trackfetch
-from trackfetch.enums import AudioFormat, MusicSource
-from trackfetch.scoring import (
+import src
+from src.enums import AudioFormat, MusicSource
+from src.scoring import (
     DEFAULT_LYRICS_SCORING,
     DEFAULT_METADATA_SCORING,
     DEFAULT_SOUNDCLOUD_SCORING,
@@ -89,4 +86,4 @@ class TestFacadeExports:
             "MetadataScoring",
             "LyricsScoring",
         ):
-            assert hasattr(trackfetch, name)
+            assert hasattr(src, name)

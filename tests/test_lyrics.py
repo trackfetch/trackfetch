@@ -9,7 +9,7 @@ from mutagen.id3 import COMM, ID3, TCOM, TIT2, USLT
 from mutagen.mp4 import MP4
 from mutagen.oggopus import OggOpus
 
-import trackfetch as m
+import src as m
 
 CYRILLIC_LYRICS = "Привет, мир!\nВторая строка — с тире и «кавычками»."
 UNICODE_LYRICS = "Hello — “world”!\n第二行 🎵 & <special>"

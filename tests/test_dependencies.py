@@ -1,12 +1,9 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-"""Startup checks for the FFmpeg command-line tools."""
-
 import sys
 
 import pytest
 
-import trackfetch as m
-from trackfetch.core import dependencies
+import src as m
+from src.core import dependencies
 
 
 def run_main(monkeypatch, *args):

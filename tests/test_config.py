@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from conftest import FIXTURES, make_track
 
-import trackfetch as m
+import src as m
 
 
 @pytest.fixture

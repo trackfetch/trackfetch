@@ -684,7 +684,7 @@ trackfetch перевіряє наявність FFmpeg перед обробк�
 ```bash
 pip install -e ".[test]" ruff
 ruff check .
-pytest --cov=trackfetch
+pytest --cov=src
 ```
 
 Тести підміняють усі мережеві запити й зовнішні процеси, тому працюють без інтернету менш ніж за секунду. Щоб зібрати бінарний файл самостійно, виконай `pip install pyinstaller && pyinstaller trackfetch.spec`; результат з'явиться в `dist/`.

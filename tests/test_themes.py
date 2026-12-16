@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-import trackfetch as m
-from trackfetch import colors, themes
+import src as m
+from src import colors, themes
 
 
 def write(path: Path, body: str) -> Path:

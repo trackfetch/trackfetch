@@ -41,10 +41,10 @@ Issues = "https://github.com/trackfetch/trackfetch/issues"
 Changelog = "https://github.com/trackfetch/trackfetch/blob/master/CHANGELOG.md"
 
 [project.scripts]
-trackfetch = "trackfetch:main"
+trackfetch = "src:main"
 
 [tool.setuptools.packages.find]
-include = ["trackfetch", "trackfetch.*"]
+include = ["src", "src.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
