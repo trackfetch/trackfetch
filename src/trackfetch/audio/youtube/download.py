@@ -2,6 +2,8 @@
 import subprocess
 import sys
 
+from ...core.tools import tool_env
+
 
 def run_streaming(command, limit=8000):
     """Run a command, echoing stderr live and returning ``(returncode, tail)``."""
@@ -11,6 +13,7 @@ def run_streaming(command, limit=8000):
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=tool_env(),
     )
     captured = []
 

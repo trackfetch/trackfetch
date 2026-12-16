@@ -74,22 +74,25 @@ pipx install trackfetch
 
 ### Готовий бінарний файл
 
-Python не потрібен. Завантаж файл для своєї системи з [останнього релізу](https://github.com/trackfetch/trackfetch/releases/latest):
+Python не потрібен. Завантаж архів для своєї системи з [останнього релізу](https://github.com/trackfetch/trackfetch/releases/latest). Усередині `trackfetch`, а в `tools/` лежать `ffmpeg`, `ffprobe`, `deno` і `yt-dlp`:
 
 | | x86_64 | ARM64 |
 | --- | --- | --- |
-| **Linux** | [`trackfetch-linux-x86_64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-x86_64) | [`trackfetch-linux-arm64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-arm64) |
-| **macOS** | [`trackfetch-macos-x86_64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-x86_64) (Intel) | [`trackfetch-macos-arm64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-arm64) (Apple Silicon) |
-| **Windows** | [`trackfetch-windows-x86_64.exe`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-x86_64.exe) | [`trackfetch-windows-arm64.exe`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-arm64.exe) |
+| **Linux** | [`trackfetch-linux-x86_64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-x86_64.tar.gz) | [`trackfetch-linux-arm64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-arm64.tar.gz) |
+| **macOS** | [`trackfetch-macos-x86_64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-x86_64.tar.gz) (Intel) | [`trackfetch-macos-arm64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-arm64.tar.gz) (Apple Silicon) |
+| **Windows** | [`trackfetch-windows-x86_64.zip`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-x86_64.zip) | [`trackfetch-windows-arm64.zip`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-arm64.zip) |
 
-На Linux і macOS зроби файл виконуваним і поклади його в `PATH`:
+На Linux і macOS розпакуй архів і за бажанням додай виконуваний файл у `PATH`:
 
 ```bash
-chmod +x trackfetch-linux-x86_64
-sudo mv trackfetch-linux-x86_64 /usr/local/bin/trackfetch
+tar -xzf trackfetch-linux-x86_64.tar.gz
+sudo mv trackfetch /opt/trackfetch
+sudo ln -s /opt/trackfetch/trackfetch /usr/local/bin/trackfetch
 ```
 
-Якщо на macOS Gatekeeper блокує непідписаний файл, один раз виконай `xattr -d com.apple.quarantine trackfetch-macos-*`. Контрольні суми є у `SHA256SUMS.txt` у кожному релізі.
+На Windows розпакуй zip і запусти `trackfetch\trackfetch.exe`. Якщо на macOS Gatekeeper блокує непідписану папку, один раз виконай `xattr -dr com.apple.quarantine trackfetch`. Контрольні суми є у `SHA256SUMS.txt` у кожному релізі.
+
+Вбудовані `ffmpeg`, `ffprobe` і `deno` шукаються в `tools/`; програми з `PATH` мають пріоритет. Якщо YouTube перестав працювати, виконай `trackfetch --update-yt-dlp`, щоб завантажити свіжий yt-dlp у користувацький кеш.
 
 ### З вихідного коду
 
@@ -102,7 +105,7 @@ pip install -e .
 
 ### Залежності
 
-Під час встановлення через pipx, готовим бінарним файлом або з вихідного коду ці програми мають бути в `PATH`:
+Під час встановлення через pipx або з вихідного коду ці програми мають бути в `PATH`. Готовий архів містить їх усередині, але все одно віддає перевагу версіям із `PATH`, якщо вони є:
 
 | Програма | Навіщо | Встановлення |
 | --- | --- | --- |
@@ -110,7 +113,7 @@ pip install -e .
 | [FFmpeg](https://ffmpeg.org/) | Конвертація звуку в MP3, програми `ffmpeg` і `ffprobe` | `sudo apt install ffmpeg` · `brew install ffmpeg` · `winget install ffmpeg` |
 | [Deno](https://deno.com/) | Середовище JavaScript, без якого yt-dlp не працює з YouTube | `curl -fsSL https://deno.land/install.sh \| sh` · `brew install deno` · `winget install DenoLand.Deno` |
 
-Перед обробкою пісень trackfetch перевіряє, що в `PATH` є і `ffmpeg`, і `ffprobe`, і за відсутності будь-якого з них зупиняється з підказкою щодо встановлення. `--help`, `--version` і `--list-sources` цю перевірку пропускають.
+Перед обробкою пісень trackfetch перевіряє, що `ffmpeg` і `ffprobe` є в `PATH` або у вбудованій папці `tools/`, і за відсутності будь-якого з них зупиняється з підказкою щодо встановлення. `--help`, `--version` і `--list-sources` цю перевірку пропускають.
 
 [Pillow](https://python-pillow.org/) (модуль `PIL`) зменшує обкладинки. Під час встановлення через pip/pipx ставиться автоматично, а в готові бінарники вже вбудований, тому окремо додавати його в `PATH` не потрібно.
 
@@ -187,7 +190,7 @@ trackfetch "My Playlist.txt" -o ~/Music/"My Playlist"
 ## Використання
 
 ```text
-trackfetch [-h] [-v] [--track ARTIST - TITLE ...] [-o OUTPUT] [--config CONFIG] [-f {mp3,m4a,opus}] [--title-only] [--delay DELAY] [-s SOURCES] [--disable-sources SOURCES] [--provider-opt NAME.KEY=VALUE] [--match-threshold SCORE] [--title-threshold SCORE] [--list-sources] [--spotify-client-id ID] [--spotify-client-secret SECRET] [--no-logs] [--color {auto,always,never}] [--color-theme THEME] [--themes-file PATH] [--lyrics | --no-lyrics] [--lyrics-type {inline,sidecar,plain}] [INPUT ...]
+trackfetch [-h] [-v] [--track ARTIST - TITLE ...] [-o OUTPUT] [--config CONFIG] [-f {mp3,m4a,opus}] [--title-only] [--delay DELAY] [-s SOURCES] [--disable-sources SOURCES] [--provider-opt NAME.KEY=VALUE] [--match-threshold SCORE] [--title-threshold SCORE] [--list-sources] [--spotify-client-id ID] [--spotify-client-secret SECRET] [--no-logs] [--update-yt-dlp] [--color {auto,always,never}] [--color-theme THEME] [--themes-file PATH] [--lyrics | --no-lyrics] [--lyrics-type {inline,sidecar,plain}] [INPUT ...]
 ```
 
 | Параметр | За замовчуванням | Що робить |

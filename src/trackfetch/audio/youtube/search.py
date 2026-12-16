@@ -8,6 +8,7 @@ from ...config_pkg.constants import (
     YOUTUBE_MUSIC_SEARCH_LIMIT,
     YTDLP_REMOTE_COMPONENTS,
 )
+from ...core.tools import resolve_tool, tool_env
 from ...errors import YoutubeSearchError
 
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -63,6 +64,7 @@ def _run_ytdlp(command):
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=tool_env(),
     )
 
 
@@ -81,7 +83,7 @@ def _json_lines(output):
 
 def youtube_search(query: str, limit: int = 5):
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--remote-components",
         YTDLP_REMOTE_COMPONENTS,
         "--flat-playlist",
@@ -104,7 +106,7 @@ def youtube_music_search(
     """Search YouTube Music; keep 11-char ids, callers must verify with details."""
     url = "https://music.youtube.com/search?q=" + quote_plus(query) + "#songs"
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--remote-components",
         YTDLP_REMOTE_COMPONENTS,
         "--flat-playlist",
@@ -129,7 +131,7 @@ def youtube_music_search(
 def youtube_video_details(video_id):
     url = f"https://www.youtube.com/watch?v={video_id}"
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--remote-components",
         YTDLP_REMOTE_COMPONENTS,
         "--skip-download",

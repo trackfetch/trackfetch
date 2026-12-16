@@ -74,22 +74,25 @@ pipx install trackfetch
 
 ### Standalone binary
 
-No Python required. Download the file for your system from the [latest release](https://github.com/trackfetch/trackfetch/releases/latest):
+No Python required. Download the archive for your system from the [latest release](https://github.com/trackfetch/trackfetch/releases/latest). It contains `trackfetch` plus `ffmpeg`, `ffprobe`, `deno` and `yt-dlp` in `tools/`:
 
 | | x86_64 | ARM64 |
 | --- | --- | --- |
-| **Linux** | [`trackfetch-linux-x86_64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-x86_64) | [`trackfetch-linux-arm64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-arm64) |
-| **macOS** | [`trackfetch-macos-x86_64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-x86_64) (Intel) | [`trackfetch-macos-arm64`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-arm64) (Apple Silicon) |
-| **Windows** | [`trackfetch-windows-x86_64.exe`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-x86_64.exe) | [`trackfetch-windows-arm64.exe`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-arm64.exe) |
+| **Linux** | [`trackfetch-linux-x86_64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-x86_64.tar.gz) | [`trackfetch-linux-arm64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-linux-arm64.tar.gz) |
+| **macOS** | [`trackfetch-macos-x86_64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-x86_64.tar.gz) (Intel) | [`trackfetch-macos-arm64.tar.gz`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-macos-arm64.tar.gz) (Apple Silicon) |
+| **Windows** | [`trackfetch-windows-x86_64.zip`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-x86_64.zip) | [`trackfetch-windows-arm64.zip`](https://github.com/trackfetch/trackfetch/releases/latest/download/trackfetch-windows-arm64.zip) |
 
-On Linux and macOS, make it executable and put it on your `PATH`:
+On Linux and macOS, extract the archive and optionally link the executable:
 
 ```bash
-chmod +x trackfetch-linux-x86_64
-sudo mv trackfetch-linux-x86_64 /usr/local/bin/trackfetch
+tar -xzf trackfetch-linux-x86_64.tar.gz
+sudo mv trackfetch /opt/trackfetch
+sudo ln -s /opt/trackfetch/trackfetch /usr/local/bin/trackfetch
 ```
 
-On macOS, if Gatekeeper blocks the unsigned binary, run `xattr -d com.apple.quarantine trackfetch-macos-*` once. Checksums are in `SHA256SUMS.txt` on each release.
+On Windows, extract the zip and run `trackfetch\trackfetch.exe`. On macOS, if Gatekeeper blocks the unsigned bundle, run `xattr -dr com.apple.quarantine trackfetch` once. Checksums are in `SHA256SUMS.txt` on each release.
+
+Bundled `ffmpeg`, `ffprobe` and `deno` are found in `tools/`; tools already on your `PATH` take priority. If YouTube stops working, run `trackfetch --update-yt-dlp` to download a newer yt-dlp into the user cache.
 
 ### From source
 
@@ -102,7 +105,7 @@ pip install -e .
 
 ### Dependencies
 
-With pipx, a standalone binary or a source install, put these on your `PATH`:
+With pipx or a source install, put these on your `PATH`. The standalone archive bundles them, but still prefers versions from `PATH` when present:
 
 | Tool | Used for | Install |
 | --- | --- | --- |
@@ -110,7 +113,7 @@ With pipx, a standalone binary or a source install, put these on your `PATH`:
 | [FFmpeg](https://ffmpeg.org/) | Converting the audio to MP3, as `ffmpeg` and `ffprobe` | `sudo apt install ffmpeg` · `brew install ffmpeg` · `winget install ffmpeg` |
 | [Deno](https://deno.com/) | JavaScript runtime that yt-dlp needs for YouTube | `curl -fsSL https://deno.land/install.sh \| sh` · `brew install deno` · `winget install DenoLand.Deno` |
 
-Before processing tracks, trackfetch checks that both `ffmpeg` and `ffprobe` are on your `PATH` and stops with an installation hint if either one is missing. `--help`, `--version` and `--list-sources` skip the check.
+Before processing tracks, trackfetch checks that both `ffmpeg` and `ffprobe` are on your `PATH` or in the bundled `tools/` directory and stops with an installation hint if either one is missing. `--help`, `--version` and `--list-sources` skip the check.
 
 [Pillow](https://python-pillow.org/) (the `PIL` module) is used to shrink cover art. It is installed automatically with pip/pipx and bundled inside the prebuilt binaries, so you do not need to add it to `PATH`.
 
@@ -741,7 +744,7 @@ ruff check .
 pytest --cov=trackfetch
 ```
 
-The tests stub every network and subprocess call, so they run offline in under a second. To build a standalone binary yourself, run `pip install pyinstaller && pyinstaller trackfetch.spec`; it ends up in `dist/`.
+The tests stub every network and subprocess call, so they run offline in under a second. To build a standalone bundle yourself, run `pip install -r requirements.txt pyinstaller && pyinstaller trackfetch.spec && python scripts/bundle_tools.py --target linux-x86_64`; it ends up in `dist/trackfetch/`.
 
 See [CONTRIBUTING.md](https://github.com/trackfetch/trackfetch/blob/master/CONTRIBUTING.md) before opening a pull request.
 

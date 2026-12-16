@@ -64,12 +64,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest,    asset: trackfetch-linux-x86_64,         binary: dist/trackfetch }
-          - { os: ubuntu-24.04-arm, asset: trackfetch-linux-arm64,          binary: dist/trackfetch }
-          - { os: macos-latest,     asset: trackfetch-macos-arm64,          binary: dist/trackfetch }
-          - { os: macos-15-intel,   asset: trackfetch-macos-x86_64,         binary: dist/trackfetch }
-          - { os: windows-latest,   asset: trackfetch-windows-x86_64.exe,   binary: dist/trackfetch.exe }
-          - { os: windows-11-arm,   asset: trackfetch-windows-arm64.exe,    binary: dist/trackfetch.exe }
+          - { os: ubuntu-latest,    target: linux-x86_64,   archive: trackfetch-linux-x86_64.tar.gz,    binary: dist/trackfetch/trackfetch }
+          - { os: ubuntu-24.04-arm, target: linux-arm64,    archive: trackfetch-linux-arm64.tar.gz,     binary: dist/trackfetch/trackfetch }
+          - { os: macos-latest,     target: macos-arm64,    archive: trackfetch-macos-arm64.tar.gz,     binary: dist/trackfetch/trackfetch }
+          - { os: macos-15-intel,   target: macos-x86_64,   archive: trackfetch-macos-x86_64.tar.gz,    binary: dist/trackfetch/trackfetch }
+          - { os: windows-latest,   target: windows-x86_64, archive: trackfetch-windows-x86_64.zip,     binary: dist/trackfetch/trackfetch.exe }
+          - { os: windows-11-arm,   target: windows-arm64,  archive: trackfetch-windows-arm64.zip,      binary: dist/trackfetch/trackfetch.exe }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -80,15 +80,39 @@ jobs:
         run: pip install -r requirements.txt pyinstaller
       - name: Build
         run: pyinstaller trackfetch.spec
+      - name: Bundle tools
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/bundle_tools.py --target ${{ matrix.target }}
       - name: Smoke test
-        run: ${{ matrix.binary }} --help
-      - name: Rename binary
         shell: bash
-        run: mv "${{ matrix.binary }}" "${{ matrix.asset }}"
+        run: |
+          "${{ matrix.binary }}" --help
+          ext=""
+          if [ "${{ runner.os }}" = "Windows" ]; then ext=".exe"; fi
+          "dist/trackfetch/tools/ffmpeg$ext" -version >/dev/null
+          "dist/trackfetch/tools/ffprobe$ext" -version >/dev/null
+          "dist/trackfetch/tools/yt-dlp$ext" --version
+          "dist/trackfetch/tools/deno$ext" --version
+      - name: Archive
+        shell: bash
+        env:
+          ASSET: ${{ matrix.archive }}
+        run: |
+          python - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path
+
+          asset = os.environ["ASSET"]
+          stem = asset.removesuffix(".tar.gz").removesuffix(".zip")
+          fmt = "zip" if asset.endswith(".zip") else "gztar"
+          shutil.make_archive(str(Path("dist") / stem), fmt, root_dir="dist", base_dir="trackfetch")
+          PY
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
+          name: ${{ matrix.archive }}
+          path: dist/${{ matrix.archive }}
           if-no-files-found: error
 
   publish:
@@ -120,11 +144,11 @@ jobs:
 
           | OS | x86_64 | ARM64 |
           | --- | --- | --- |
-          | 🐧 Linux | `trackfetch-linux-x86_64` | `trackfetch-linux-arm64` |
-          | 🍎 macOS | `trackfetch-macos-x86_64` | `trackfetch-macos-arm64` |
-          | 🪟 Windows | `trackfetch-windows-x86_64.exe` | `trackfetch-windows-arm64.exe` |
+          | 🐧 Linux | `trackfetch-linux-x86_64.tar.gz` | `trackfetch-linux-arm64.tar.gz` |
+          | 🍎 macOS | `trackfetch-macos-x86_64.tar.gz` | `trackfetch-macos-arm64.tar.gz` |
+          | 🪟 Windows | `trackfetch-windows-x86_64.zip` | `trackfetch-windows-arm64.zip` |
 
-          Verify with `SHA256SUMS.txt`. Binaries still need `yt-dlp`, `ffmpeg` and `deno` on your `PATH`, plus Spotify API credentials. See the [README](https://github.com/trackfetch/trackfetch#install).
+          Extract the archive and run `trackfetch` from the folder; `ffmpeg`, `ffprobe`, `deno` and `yt-dlp` are bundled in `tools/`. Run `trackfetch --update-yt-dlp` if YouTube stops working. Spotify API credentials are still optional. Verify with `SHA256SUMS.txt`. See the [README](https://github.com/trackfetch/trackfetch#install).
 
           Or install with a package manager:
           ```bash

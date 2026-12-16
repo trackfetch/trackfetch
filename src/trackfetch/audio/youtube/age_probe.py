@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import subprocess
 
+from ...core.tools import resolve_tool, tool_env
+
 # age-restriction phrases only; other failures must not trigger fallback
 AGE_RESTRICTION_PATTERNS = (
     "sign in to confirm your age",
@@ -54,7 +56,7 @@ def probe_age_restriction(video_url, timeout=60):
         return False
 
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--skip-download",
         "--no-playlist",
         "--dump-single-json",
@@ -69,6 +71,7 @@ def probe_age_restriction(video_url, timeout=60):
             encoding="utf-8",
             errors="replace",
             timeout=timeout,
+            env=tool_env(),
         )
 
     except (subprocess.TimeoutExpired, OSError):

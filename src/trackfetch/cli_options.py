@@ -252,6 +252,12 @@ def _add_behavior_args(group):
     )
 
     group.add_argument(
+        "--update-yt-dlp",
+        action="store_true",
+        help="Download the latest yt-dlp release into the user cache and exit",
+    )
+
+    group.add_argument(
         "--no-logs",
         action="store_true",
         default=None,

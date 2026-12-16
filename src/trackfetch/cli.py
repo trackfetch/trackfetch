@@ -215,6 +215,20 @@ def _configure_run(args, parser, settings):
         _fail(error)
 
 
+def _update_ytdlp():
+    from .core.tools import update_ytdlp
+
+    try:
+        path, tag = update_ytdlp()
+
+    except (OSError, RuntimeError, ValueError) as error:
+        print(colors.error(f"ERROR: could not update yt-dlp: {error}"), file=sys.stderr)
+        raise SystemExit(1) from None
+
+    print(f"Updated yt-dlp to {tag}: {path}")
+    return 0
+
+
 def main():
     try:
         sys.stdout.reconfigure(line_buffering=True)
@@ -233,6 +247,9 @@ def main():
     args = parser.parse_args()
     colors.set_color_mode(args.color or colors.DEFAULT_COLOR_MODE)
     colors.set_theme(colors.DEFAULT_THEME)
+
+    if args.update_yt_dlp:
+        return _update_ytdlp()
 
     settings, config_path = _load_settings(args)
     _apply_themes(args, settings, config_path)

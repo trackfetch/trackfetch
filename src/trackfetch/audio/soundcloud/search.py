@@ -8,6 +8,7 @@ from ...config_pkg.constants import (
     SOUNDCLOUD_SEARCH_LIMIT,
     SOUNDCLOUD_SEARCH_TIMEOUT,
 )
+from ...core.tools import resolve_tool, tool_env
 from ...errors import SoundcloudError
 
 
@@ -36,6 +37,7 @@ def _run_ytdlp(command, timeout):
             encoding="utf-8",
             errors="replace",
             timeout=timeout,
+            env=tool_env(),
         )
 
     except subprocess.TimeoutExpired:
@@ -56,7 +58,7 @@ def soundcloud_search(query: str, limit: int = SOUNDCLOUD_SEARCH_LIMIT):
         return []
 
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--flat-playlist",
         "--dump-json",
         f"scsearch{limit}:{query}",
@@ -94,7 +96,7 @@ def soundcloud_track_details(url: str):
         raise SoundcloudError("SoundCloud track has no URL")
 
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         "--skip-download",
         "--no-playlist",
         "--dump-single-json",

@@ -11,6 +11,7 @@ from ...config_pkg.constants import (
     YTDLP_REMOTE_COMPONENTS,
 )
 from ...core.matching import MIN_ARTIST_SIMILARITY
+from ...core.tools import resolve_tool
 from ...enums import AudioFormat
 from ...errors import YoutubeSearchError
 from ...ui import colors
@@ -183,7 +184,7 @@ def download_audio(
     template = str(temp_dir / "audio.%(ext)s")
 
     command = [
-        "yt-dlp",
+        resolve_tool("yt-dlp"),
         *AUDIO_FORMATS[audio_format],
         "-x",
         "--audio-format",

@@ -2,6 +2,8 @@
 import shutil
 import sys
 
+from .tools import find_bundled_tool
+
 FFMPEG_TOOLS = ("ffmpeg", "ffprobe")
 
 
@@ -42,7 +44,7 @@ def _missing_message(missing, found):
 def check_ffmpeg(which=None, platform=None):
     """Return (message, install_hint) if ffmpeg is missing, else None."""
     which = shutil.which if which is None else which
-    found = [tool for tool in FFMPEG_TOOLS if which(tool)]
+    found = [tool for tool in FFMPEG_TOOLS if which(tool) or find_bundled_tool(tool) is not None]
     missing = [tool for tool in FFMPEG_TOOLS if tool not in found]
 
     if not missing:
