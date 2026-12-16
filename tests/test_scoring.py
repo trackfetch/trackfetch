@@ -1,6 +1,7 @@
-import src
-from src.enums import AudioFormat, MusicSource
-from src.scoring import (
+# SPDX-License-Identifier: GPL-3.0-or-later
+import trackfetch
+from trackfetch.enums import AudioFormat, MusicSource
+from trackfetch.scoring import (
     DEFAULT_LYRICS_SCORING,
     DEFAULT_METADATA_SCORING,
     DEFAULT_SOUNDCLOUD_SCORING,
@@ -86,4 +87,4 @@ class TestFacadeExports:
             "MetadataScoring",
             "LyricsScoring",
         ):
-            assert hasattr(src, name)
+            assert hasattr(trackfetch, name)

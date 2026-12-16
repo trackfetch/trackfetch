@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import sys
 
 import pytest
 
-import src as m
-from src.core import dependencies
+import trackfetch as m
+from trackfetch.core import dependencies
 
 
 def run_main(monkeypatch, *args):
@@ -21,10 +22,13 @@ def missing(monkeypatch, *tools):
 
 class TestCheck:
     def test_both_present(self):
-        assert dependencies.check_ffmpeg(
-            which=lambda name: f"/usr/bin/{name}",
-            platform="darwin",
-        ) is None
+        assert (
+            dependencies.check_ffmpeg(
+                which=lambda name: f"/usr/bin/{name}",
+                platform="darwin",
+            )
+            is None
+        )
 
     def test_missing_ffmpeg(self):
         problem = dependencies.check_ffmpeg(
@@ -94,9 +98,7 @@ class TestInstallHint:
 
 
 class TestCli:
-    def test_missing_ffmpeg_exits_with_stderr(
-        self, monkeypatch, capsys, tmp_path
-    ):
+    def test_missing_ffmpeg_exits_with_stderr(self, monkeypatch, capsys, tmp_path):
         missing(monkeypatch, "ffmpeg")
 
         with pytest.raises(SystemExit) as exc:
@@ -113,9 +115,7 @@ class TestCli:
         assert lines[0].startswith("ERROR: ffmpeg was not found")
         assert "(ffprobe: found)" in lines[0]
 
-    def test_missing_ffprobe_exits_with_stderr(
-        self, monkeypatch, capsys, tmp_path
-    ):
+    def test_missing_ffprobe_exits_with_stderr(self, monkeypatch, capsys, tmp_path):
         missing(monkeypatch, "ffprobe")
 
         with pytest.raises(SystemExit) as exc:
@@ -132,9 +132,7 @@ class TestCli:
         assert lines[0].startswith("ERROR: ffprobe was not found")
         assert "(ffmpeg: found)" in lines[0]
 
-    def test_missing_both_exits_with_stderr(
-        self, monkeypatch, capsys, tmp_path
-    ):
+    def test_missing_both_exits_with_stderr(self, monkeypatch, capsys, tmp_path):
         missing(monkeypatch, "ffmpeg", "ffprobe")
 
         with pytest.raises(SystemExit) as exc:
@@ -152,9 +150,7 @@ class TestCli:
         assert "found)" not in lines[0]
 
     @pytest.mark.parametrize("flag", ("--help", "-h", "--version", "-v"))
-    def test_help_and_version_skip_the_check(
-        self, monkeypatch, capsys, flag
-    ):
+    def test_help_and_version_skip_the_check(self, monkeypatch, capsys, flag):
         missing(monkeypatch, "ffmpeg", "ffprobe")
 
         with pytest.raises(SystemExit) as exc:

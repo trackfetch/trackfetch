@@ -1,6 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-import src as m
+import trackfetch as m
 
 
 class TestNormalize:

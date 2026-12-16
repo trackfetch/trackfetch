@@ -1,6 +1,6 @@
 pkgbase = trackfetch
 	pkgdesc = Turn a text file of songs into tagged MP3s using Spotify metadata and YouTube audio
-	pkgver = 2.3.4
+	pkgver = 2.4.0
 	pkgrel = 1
 	url = https://github.com/trackfetch/trackfetch
 	arch = any
@@ -18,7 +18,7 @@ pkgbase = trackfetch
 	depends = python-requests
 	depends = python-spotipy
 	depends = yt-dlp
-	source = trackfetch-2.3.4.tar.gz::https://github.com/trackfetch/trackfetch/archive/refs/tags/v2.3.4.tar.gz
-	sha256sums = 66e24bc401e838d49cf81dc159343231871d35fc73d0c048c60a61889e5e1f15
+	source = trackfetch-2.4.0.tar.gz::https://github.com/trackfetch/trackfetch/archive/refs/tags/v2.4.0.tar.gz
+	sha256sums = b138e2ffd87049b3e065c3d45b9ddc647e28c0aa397526c5554e2cb38f51f1d9
 
 pkgname = trackfetch

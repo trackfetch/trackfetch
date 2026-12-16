@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import subprocess
 
 import pytest
 
-import src as m
+import trackfetch as m
 
 
 def completed(stdout="", returncode=0, stderr=None):
@@ -118,17 +119,13 @@ class TestScoreYoutubeResult:
         official = {"title": "Artist Song (Official Video)", "duration": 157}
         cover = {"title": "Some Channel “Artist - Song»", "duration": 144}
 
-        assert m.score_youtube_result(
-            official, "Artist", "Song", 157
-        ) > m.score_youtube_result(cover, "Artist", "Song", 157)
+        assert m.score_youtube_result(official, "Artist", "Song", 157) > m.score_youtube_result(
+            cover, "Artist", "Song", 157
+        )
 
     def test_title_suffix_still_matches_official_variants(self):
-        exact = m.score_youtube_result(
-            {"title": "Artist Song"}, "Artist", "Song"
-        )
-        noisy = m.score_youtube_result(
-            {"title": "Artist Song (Official Audio)"}, "Artist", "Song"
-        )
+        exact = m.score_youtube_result({"title": "Artist Song"}, "Artist", "Song")
+        noisy = m.score_youtube_result({"title": "Artist Song (Official Audio)"}, "Artist", "Song")
 
         assert noisy > exact
 
@@ -166,9 +163,9 @@ class TestScoreYoutubeResult:
         }
         no_channel = {"title": "Песня"}
 
-        assert m.score_youtube_result(
-            topic, "Pornofilmy", "Песня"
-        ) > m.score_youtube_result(no_channel, "Pornofilmy", "Песня")
+        assert m.score_youtube_result(topic, "Pornofilmy", "Песня") > m.score_youtube_result(
+            no_channel, "Pornofilmy", "Песня"
+        )
 
     def test_channel_matching_bonus(self):
         matching = {
@@ -180,9 +177,9 @@ class TestScoreYoutubeResult:
             "channel": "Someone Else",
         }
 
-        assert m.score_youtube_result(
-            matching, "Artist", "Song"
-        ) > m.score_youtube_result(other, "Artist", "Song")
+        assert m.score_youtube_result(matching, "Artist", "Song") > m.score_youtube_result(
+            other, "Artist", "Song"
+        )
 
     def test_bad_words_are_whole_words_only(self):
         base = self.score("Artist - Song")
@@ -329,9 +326,7 @@ class TestFindYoutubeVideo:
 
         assert video_result["id"] in {"hL1oP9w2LZ8", "Zq6yYf3bJ1A"}
 
-    def test_title_only_results_without_artist_evidence_are_rejected(
-        self, monkeypatch
-    ):
+    def test_title_only_results_without_artist_evidence_are_rejected(self, monkeypatch):
         unrelated = [
             video("Чужое горе", "Someone Else", "nope1"),
             video("Чужое горе (Remastered)", "Another Band", "nope2"),
@@ -353,9 +348,7 @@ class TestFindYoutubeVideo:
         assert m.find_youtube_video("Pornofilmy", "Чужое горе") is None
         assert m.youtube.LAST_SEARCH_HAD_CANDIDATES is True
 
-    def test_title_only_result_with_close_duration_is_accepted(
-        self, monkeypatch
-    ):
+    def test_title_only_result_with_close_duration_is_accepted(self, monkeypatch):
         candidate = {
             "title": "Чужое горе",
             "channel": "Someone Else",
@@ -371,11 +364,14 @@ class TestFindYoutubeVideo:
 
         monkeypatch.setattr(m.youtube, "youtube_search", fake_search)
 
-        assert m.find_youtube_video(
-            "Pornofilmy",
-            "Чужое горе",
-            200,
-        ) is candidate
+        assert (
+            m.find_youtube_video(
+                "Pornofilmy",
+                "Чужое горе",
+                200,
+            )
+            is candidate
+        )
 
     def test_empty_artist_or_text_has_no_evidence(self):
         assert m.youtube._contains_artist("", "Song") is False
@@ -496,9 +492,7 @@ class TestYoutubeMusicFallback:
             lambda query, limit: [],
         )
 
-    def test_selects_verifiable_candidate_and_skips_bad_title(
-        self, monkeypatch
-    ):
+    def test_selects_verifiable_candidate_and_skips_bad_title(self, monkeypatch):
         self.no_plain_results(monkeypatch)
         details_calls = []
 
@@ -730,17 +724,13 @@ class TestYoutubeMusicFallback:
 
         assert m.find_youtube_video("Artist", "Song") is None
 
-    def test_latin_artist_matches_cyrillic_details_artist(
-        self, monkeypatch
-    ):
+    def test_latin_artist_matches_cyrillic_details_artist(self, monkeypatch):
         self.no_plain_results(monkeypatch)
 
         monkeypatch.setattr(
             m.youtube,
             "youtube_music_search",
-            lambda query, limit=8: [
-                {"id": "aaaaaaaaaaa", "title": "Вагина"}
-            ],
+            lambda query, limit=8: [{"id": "aaaaaaaaaaa", "title": "Вагина"}],
         )
         monkeypatch.setattr(
             m.youtube,
@@ -752,9 +742,7 @@ class TestYoutubeMusicFallback:
             },
         )
 
-        assert (
-            m.find_youtube_video("Pornofilmy", "Вагина") is not None
-        )
+        assert m.find_youtube_video("Pornofilmy", "Вагина") is not None
 
     def test_best_scored_candidate_wins(self, monkeypatch):
         self.no_plain_results(monkeypatch)

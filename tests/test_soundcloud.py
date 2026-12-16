@@ -1,11 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import json
 import subprocess
 
 import pytest
 
-import src as m
-from src import soundcloud
-from src.errors import SoundcloudError
+import trackfetch as m
+from trackfetch import soundcloud
+from trackfetch.errors import SoundcloudError
 
 # Captured before the autouse fixture replaces the module attribute.
 real_details = soundcloud.soundcloud_track_details
@@ -291,6 +292,7 @@ class TestSearchParsing:
         assert merged["artist"] == "Artist"
         assert merged["title"] == "Artist - Song"
 
+
 class TestNormalizationAndScoring:
     def test_artist_prefix_is_accepted(self):
         scored = m.score_candidate(
@@ -326,17 +328,18 @@ class TestNormalizationAndScoring:
         assert scored["artist_score"] >= 0.9
 
     def test_featuring_suffix_does_not_break_the_match(self):
-        assert m.score_candidate(
-            m.parse_search_result(entry(title="Song (feat. Guest)")),
-            "Artist",
-            "Song",
-        )["title_score"] >= 0.8
+        assert (
+            m.score_candidate(
+                m.parse_search_result(entry(title="Song (feat. Guest)")),
+                "Artist",
+                "Song",
+            )["title_score"]
+            >= 0.8
+        )
 
     def test_cyrillic_and_latin_forms_match(self):
         scored = m.score_candidate(
-            m.parse_search_result(
-                entry(title="Порнофильмы - Песня", artist="Порнофильмы")
-            ),
+            m.parse_search_result(entry(title="Порнофильмы - Песня", artist="Порнофильмы")),
             "Pornofilmy",
             "Песня",
         )
@@ -443,9 +446,7 @@ class TestPreviewRejection:
 
     def test_preview_is_ranked_below_the_full_track(self):
         preview = m.score_candidate(
-            m.parse_search_result(
-                entry("1", "Artist - Song", duration=30, artist="Artist")
-            ),
+            m.parse_search_result(entry("1", "Artist - Song", duration=30, artist="Artist")),
             "Artist",
             "Song",
             200,
@@ -507,9 +508,7 @@ class TestVersionRejection:
 
 
 class TestSelection:
-    def test_high_confidence_match_is_selected_automatically(
-        self, monkeypatch
-    ):
+    def test_high_confidence_match_is_selected_automatically(self, monkeypatch):
         monkeypatch.setattr(
             soundcloud,
             "soundcloud_search",
@@ -542,6 +541,7 @@ class TestSelection:
         monkeypatch.setattr(soundcloud, "soundcloud_search", fake_search)
 
         try:
+
             def chooser(items):
                 asked.append([item["id"] for item in items])
                 return None
@@ -639,9 +639,7 @@ class TestSelection:
         )
 
         try:
-            result = fallback(
-                "Artist", "Song", 200, chooser=lambda items: None
-            )
+            result = fallback("Artist", "Song", 200, chooser=lambda items: None)
 
         finally:
             monkeypatch.undo()
@@ -675,9 +673,7 @@ class TestSelection:
         )
 
         try:
-            result = fallback(
-                "Artist", "Song", 200, enabled=False
-            )
+            result = fallback("Artist", "Song", 200, enabled=False)
 
         finally:
             monkeypatch.undo()
@@ -711,12 +707,8 @@ class TestSelection:
             lambda query, limit=5: [entry("1", "Artist - Song", duration=200)],
         )
 
-        strict = fallback(
-            "Artist", "Song", 200, min_score=1.01
-        )
-        relaxed = fallback(
-            "Artist", "Song", 200, min_score=0.1, attempt_key="relaxed"
-        )
+        strict = fallback("Artist", "Song", 200, min_score=1.01)
+        relaxed = fallback("Artist", "Song", 200, min_score=0.1, attempt_key="relaxed")
 
         assert strict.status == soundcloud.STATUS_LOW_CONFIDENCE
         assert relaxed.selected
@@ -727,10 +719,7 @@ class TestBlockedDownloads:
         assert m.blocked_reason({"streamable": False}) == "not streamable"
 
     def test_uploader_disabled_download_is_honoured(self):
-        assert (
-            m.blocked_reason({"downloadable": False})
-            == "downloads disabled by the uploader"
-        )
+        assert m.blocked_reason({"downloadable": False}) == "downloads disabled by the uploader"
 
     def test_blocked_policy_is_rejected(self):
         assert m.blocked_reason({"policy": "BLOCK"})
@@ -849,11 +838,14 @@ class TestPrompt:
 
         candidates = [{"title": "First"}, {"title": "Second"}]
 
-        assert m.prompt_for_candidate(
-            candidates,
-            input_func=lambda prompt: "2",
-            stream=Tty(),
-        ) is candidates[1]
+        assert (
+            m.prompt_for_candidate(
+                candidates,
+                input_func=lambda prompt: "2",
+                stream=Tty(),
+            )
+            is candidates[1]
+        )
 
     def test_empty_or_invalid_choice_skips(self):
         class Tty:
@@ -905,9 +897,7 @@ class TestEdgeCases:
         monkeypatch.setattr(
             subprocess,
             "run",
-            lambda *a, **k: completed(
-                "\n" + json.dumps(entry("1", "Artist - Song")) + "\n\n"
-            ),
+            lambda *a, **k: completed("\n" + json.dumps(entry("1", "Artist - Song")) + "\n\n"),
         )
 
         assert [item["id"] for item in m.soundcloud_search("q")] == ["1"]
@@ -945,11 +935,14 @@ class TestEdgeCases:
         assert scored["title_score"] == pytest.approx(1.0)
 
     def test_empty_title_has_zero_title_score(self):
-        assert m.score_candidate(
-            {"title": "Song", "duration": 200},
-            "Artist",
-            "",
-        )["title_score"] == 0.0
+        assert (
+            m.score_candidate(
+                {"title": "Song", "duration": 200},
+                "Artist",
+                "",
+            )["title_score"]
+            == 0.0
+        )
 
     def test_very_short_upload_is_rejected(self):
         assert m.preview_reason({"duration": 10}, 200)
@@ -974,12 +967,8 @@ class TestEdgeCases:
             {"score": 0.83, "reject_reason": None},
         ]
 
-        assert m.select_candidate(ranked, min_margin=0.08)[1] == (
-            soundcloud.STATUS_AMBIGUOUS
-        )
-        assert m.select_candidate(ranked, min_margin=0.05)[1] == (
-            soundcloud.STATUS_SELECTED
-        )
+        assert m.select_candidate(ranked, min_margin=0.08)[1] == (soundcloud.STATUS_AMBIGUOUS)
+        assert m.select_candidate(ranked, min_margin=0.05)[1] == (soundcloud.STATUS_SELECTED)
 
     def test_rejected_candidates_do_not_count_as_runner_up(self):
         ranked = [
@@ -993,10 +982,7 @@ class TestEdgeCases:
         class NoIsatty:
             pass
 
-        assert (
-            m.prompt_for_candidate([{"title": "Song"}], stream=NoIsatty())
-            is None
-        )
+        assert m.prompt_for_candidate([{"title": "Song"}], stream=NoIsatty()) is None
 
     def test_chooser_interrupt_is_handled(self, monkeypatch):
         monkeypatch.setattr(
@@ -1011,9 +997,7 @@ class TestEdgeCases:
         def interrupt(items):
             raise KeyboardInterrupt
 
-        result = fallback(
-            "Artist", "Song", 200, chooser=interrupt
-        )
+        result = fallback("Artist", "Song", 200, chooser=interrupt)
 
         assert result.status == soundcloud.STATUS_AMBIGUOUS
 
@@ -1028,9 +1012,7 @@ class TestEdgeCases:
             soundcloud.STATUS_ERROR,
             soundcloud.STATUS_DISABLED,
         ):
-            assert m.describe_failure(
-                soundcloud.FallbackResult(status)
-            )
+            assert m.describe_failure(soundcloud.FallbackResult(status))
 
     def test_result_repr(self):
         result = soundcloud.FallbackResult(soundcloud.STATUS_NO_MATCH)
@@ -1080,13 +1062,11 @@ class TestMetadataEnrichment:
         def details(url):
             pytest.fail("must not fetch")
 
-        assert m.fetch_candidate_details(
-            [{"title": "Song"}], details_func=details
-        ) == [{"title": "Song"}]
+        assert m.fetch_candidate_details([{"title": "Song"}], details_func=details) == [
+            {"title": "Song"}
+        ]
 
-    def test_preview_revealed_by_details_is_rejected_before_selection(
-        self, monkeypatch
-    ):
+    def test_preview_revealed_by_details_is_rejected_before_selection(self, monkeypatch):
         monkeypatch.setattr(
             soundcloud,
             "soundcloud_search",
@@ -1140,9 +1120,7 @@ class TestLiveAndRemaster:
         assert not m.is_version_mismatch({"title": "Song (Remastered)"}, "Song")
 
     def test_official_audio_is_not_a_version_mismatch(self):
-        assert not m.is_version_mismatch(
-            {"title": "Song (Official Audio)"}, "Song"
-        )
+        assert not m.is_version_mismatch({"title": "Song (Official Audio)"}, "Song")
 
     def test_remastered_candidate_is_still_accepted(self):
         scored = m.score_candidate(
@@ -1177,9 +1155,7 @@ class TestTransliteration:
     def test_transliteration_variance_is_tolerated(self):
         # Unidecode renders ё as "iov"; an uploader typed "ev".
         scored = m.score_candidate(
-            m.parse_search_result(
-                entry("1", "Mikhail Elizarov - Gorbachev", uploader="x")
-            ),
+            m.parse_search_result(entry("1", "Mikhail Elizarov - Gorbachev", uploader="x")),
             "Михаил Елизаров",
             "Горбачёв",
             161,
@@ -1224,9 +1200,7 @@ class TestTransliteration:
 class TestArtistSuffixes:
     def test_artist_with_an_upload_label_suffix(self):
         scored = m.score_candidate(
-            m.parse_search_result(
-                entry("1", "Some Uploader - Song", uploader="Some Uploader")
-            ),
+            m.parse_search_result(entry("1", "Some Uploader - Song", uploader="Some Uploader")),
             "Artist",
             "Song",
         )
@@ -1258,9 +1232,7 @@ class TestTitleScoringInternals:
 
     def test_many_trailing_words_are_penalized(self):
         many = m.score_candidate(
-            m.parse_search_result(
-                entry("1", "Artist - Song one two three four")
-            ),
+            m.parse_search_result(entry("1", "Artist - Song one two three four")),
             "Artist",
             "Song",
         )
@@ -1392,9 +1364,7 @@ class TestNonInteractiveAmbiguity:
 class TestOriginalNameRetry:
     """A provider can resolve the wrong artist; the input name is a safety net."""
 
-    def test_retries_with_the_input_names_when_the_first_pass_fails(
-        self, monkeypatch
-    ):
+    def test_retries_with_the_input_names_when_the_first_pass_fails(self, monkeypatch):
         queries = []
 
         def fake_search(query, limit=5):
@@ -1434,9 +1404,7 @@ class TestOriginalNameRetry:
 
         def fake_search(query, limit=5):
             queries.append(query)
-            return [
-                entry("1", "Neverlove - Альтушка", duration=222, artist="Neverlove")
-            ]
+            return [entry("1", "Neverlove - Альтушка", duration=222, artist="Neverlove")]
 
         monkeypatch.setattr(soundcloud, "soundcloud_search", fake_search)
 
@@ -1506,9 +1474,7 @@ class TestBotWallClassification:
 
 
 class TestRetryIgnoresMismatchedDuration:
-    def test_full_upload_is_not_penalized_for_the_wrong_tracks_duration(
-        self, monkeypatch
-    ):
+    def test_full_upload_is_not_penalized_for_the_wrong_tracks_duration(self, monkeypatch):
         """Metadata said 161s for a different act; the real track is 222s."""
 
         def fake_search(query, limit=5):
@@ -1541,9 +1507,7 @@ class TestRetryIgnoresMismatchedDuration:
 
 
 class TestBestModeLowConfidence:
-    def test_best_mode_takes_an_approved_result_below_the_threshold(
-        self, monkeypatch
-    ):
+    def test_best_mode_takes_an_approved_result_below_the_threshold(self, monkeypatch):
         monkeypatch.setattr(
             soundcloud,
             "soundcloud_search",

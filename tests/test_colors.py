@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import sys
 import types
 
 import pytest
 
-from src import colors
+from trackfetch import colors
 
 
 class FakeStream:
@@ -181,10 +182,7 @@ class TestThemes:
     def test_register_theme(self, monkeypatch):
         plain_environment(monkeypatch)
         colors.set_color_mode("always")
-        palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-        }
+        palette = {role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES}
         palette["accent"] = {"16": 31, "256": 196, "truecolor": (255, 0, 0)}
 
         colors.register_theme("mine", palette)
@@ -196,10 +194,7 @@ class TestThemes:
         assert "\x1b[38;2;255;0;0m" in colors.paint("x", "accent")
 
     def test_custom_theme_can_be_reloaded(self):
-        palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-        }
+        palette = {role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES}
 
         colors.register_theme("mine", palette)
         colors.register_theme("mine", palette)
@@ -207,10 +202,7 @@ class TestThemes:
         assert "mine" in colors.theme_names()
 
     def test_builtin_name_cannot_be_overridden(self):
-        palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-        }
+        palette = {role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES}
 
         with pytest.raises(ValueError, match="is built in"):
             colors.register_theme("cassette", palette)
@@ -220,10 +212,7 @@ class TestThemes:
             colors.register_theme("mine", {})
 
     def test_register_rejects_bad_entry(self):
-        palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-        }
+        palette = {role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES}
         palette["accent"] = 31
 
         with pytest.raises(ValueError, match="invalid value"):

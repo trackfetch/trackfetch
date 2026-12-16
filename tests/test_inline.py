@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import shutil
 import sys
 import time
@@ -5,7 +6,7 @@ import time
 import pytest
 from conftest import FIXTURES, make_track
 
-import src as m
+import trackfetch as m
 
 
 @pytest.fixture
@@ -185,9 +186,7 @@ class TestDuplicates:
         assert len(pipeline["searched"]) == 1
         assert (out / "done.txt").read_text(encoding="utf-8").count("\n") == 1
 
-    def test_finished_song_is_not_counted_as_success(
-        self, pipeline, monkeypatch, tmp_path, capsys
-    ):
+    def test_finished_song_is_not_counted_as_success(self, pipeline, monkeypatch, tmp_path, capsys):
         songs = tmp_path / "songs.txt"
         songs.write_text("Daft Punk - One More Time\n", encoding="utf-8")
         out = tmp_path / "o"
@@ -213,9 +212,7 @@ class TestEdgeCases:
         assert exc.value.code == 1
         assert "not a directory" in capsys.readouterr().out
 
-    def test_output_that_cannot_be_created_exits(
-        self, pipeline, monkeypatch, tmp_path, capsys
-    ):
+    def test_output_that_cannot_be_created_exits(self, pipeline, monkeypatch, tmp_path, capsys):
         blocker = tmp_path / "blocker"
         blocker.write_bytes(b"")
 
@@ -251,9 +248,7 @@ class TestEdgeCases:
         assert "must not be negative" in capsys.readouterr().out
 
     @pytest.mark.parametrize("value", ["nan", "inf", "-inf"])
-    def test_non_finite_delay_exits(
-        self, pipeline, monkeypatch, tmp_path, capsys, value
-    ):
+    def test_non_finite_delay_exits(self, pipeline, monkeypatch, tmp_path, capsys, value):
         songs = tmp_path / "songs.txt"
         songs.write_text("Daft Punk - One More Time\n", encoding="utf-8")
 
@@ -282,9 +277,7 @@ class TestEdgeCases:
         assert (out / "Daft Punk - One More Time.mp3").exists()
         assert not (out / "\ufeffDaft Punk - One More Time.mp3").exists()
 
-    def test_unparsable_lines_in_a_file_are_reported(
-        self, pipeline, monkeypatch, tmp_path, capsys
-    ):
+    def test_unparsable_lines_in_a_file_are_reported(self, pipeline, monkeypatch, tmp_path, capsys):
         songs = tmp_path / "songs.txt"
         songs.write_text(
             "Daft Punk -One More Time\nRadiohead - Paranoid Android\n",

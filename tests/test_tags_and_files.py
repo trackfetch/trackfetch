@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import base64
 import shutil
 
@@ -9,7 +10,7 @@ from mutagen.id3 import ID3, TIT2
 from mutagen.mp4 import MP4, MP4Cover
 from mutagen.oggopus import OggOpus
 
-import src as m
+import trackfetch as m
 
 JPEG = b"\xff\xd8\xff\xe0fake-jpeg"
 PNG = b"\x89PNG\r\n\x1a\nfake-png"
@@ -275,9 +276,7 @@ class TestCoverFormatMimeTypes:
             (PNG, MP4Cover.FORMAT_PNG),
         ],
     )
-    def test_m4a_embeds_supported_formats(
-        self, m4a, tmp_path, metadata, data, image_format
-    ):
+    def test_m4a_embeds_supported_formats(self, m4a, tmp_path, metadata, data, image_format):
         cover = tmp_path / "cover.img"
         cover.write_bytes(data)
 
@@ -288,9 +287,7 @@ class TestCoverFormatMimeTypes:
         assert covr.imageformat == image_format
 
     @pytest.mark.parametrize("data", [GIF, WEBP, INVALID_IMAGE])
-    def test_m4a_does_not_mislabel_unsupported_formats(
-        self, m4a, tmp_path, metadata, data
-    ):
+    def test_m4a_does_not_mislabel_unsupported_formats(self, m4a, tmp_path, metadata, data):
         cover = tmp_path / "cover.img"
         cover.write_bytes(data)
 

@@ -13,6 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/ruff-action@v3
+      - uses: astral-sh/ruff-action@v3
+        with:
+          args: format --check
+      - name: Type check
+        run: |
+          pip install mypy
+          mypy
 
   test:
     name: test (py${{ matrix.python }}, ${{ matrix.os }})
@@ -35,7 +42,7 @@ jobs:
       - name: CLI responds
         run: trackfetch --help
       - name: Tests
-        run: pytest --cov=src --cov-report=term-missing --cov-fail-under=95
+        run: pytest --cov=trackfetch --cov-report=term-missing --cov-fail-under=95
 
   nix:
     name: nix (${{ matrix.os }})

@@ -1,10 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import sys
 from pathlib import Path
 
 import pytest
 
-import src as m
-from src import colors, themes
+import trackfetch as m
+from trackfetch import colors, themes
 
 
 def write(path: Path, body: str) -> Path:
@@ -66,8 +67,7 @@ class TestParsing:
     def test_custom_base_defined_earlier(self, tmp_path):
         path = write(
             tmp_path / "themes.ini",
-            "[first]\naccent = #112233\n"
-            "\n[second]\nbase = first\nsuccess = #445566\n",
+            "[first]\naccent = #112233\n\n[second]\nbase = first\nsuccess = #445566\n",
         )
 
         parsed = themes.parse_theme_file(path)
@@ -216,10 +216,7 @@ class TestCli:
         )
         config = write(
             tmp_path / "trackfetch.ini",
-            "[trackfetch]\n"
-            f"themes_file = {theme_file}\n"
-            "color = always\n"
-            "color_theme = mine\n",
+            f"[trackfetch]\nthemes_file = {theme_file}\ncolor = always\ncolor_theme = mine\n",
         )
 
         self.run(monkeypatch, "--config", config, "--list-sources")

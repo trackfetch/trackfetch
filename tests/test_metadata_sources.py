@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import json
 import subprocess
@@ -8,8 +9,8 @@ from pathlib import Path
 import pytest
 import requests
 
-import src as m
-from src import process_song
+import trackfetch as m
+from trackfetch import process_song
 
 
 def make_args(**overrides):
@@ -120,9 +121,7 @@ def make_runtime(session=None, cache=None, health=None):
         session=session or FakeSession(),
         cache=cache,
         health=health,
-        limiter=m.RateLimiter(
-            {name: 0.0 for name in m.METADATA_PROVIDERS}
-        ),
+        limiter=m.RateLimiter({name: 0.0 for name in m.METADATA_PROVIDERS}),
     )
 
 
@@ -661,10 +660,7 @@ class TestNumericValidation:
         config = m.build_source_config(make_args(), {})
 
         for name, defaults in m.PROVIDER_DEFAULTS.items():
-            assert (
-                config.providers[name]["min_interval"]
-                == defaults["min_interval"]
-            )
+            assert config.providers[name]["min_interval"] == defaults["min_interval"]
 
 
 class TestCliPrecedence:
@@ -839,9 +835,7 @@ class TestCliPrecedence:
             },
         )
 
-        assert m.effective_metadata_sources(
-            config, "初音ミク", "消失"
-        ) == ["itunes"]
+        assert m.effective_metadata_sources(config, "初音ミク", "消失") == ["itunes"]
 
 
 class TestVocadbPromotion:
@@ -857,11 +851,14 @@ class TestVocadbPromotion:
     def test_vocaloid_hint_promotes_vocadb(self):
         config = make_config(["itunes", "vocadb"])
 
-        assert m.effective_metadata_sources(
-            config,
-            "Hatsune Miku",
-            "Song",
-        )[0] == "vocadb"
+        assert (
+            m.effective_metadata_sources(
+                config,
+                "Hatsune Miku",
+                "Song",
+            )[0]
+            == "vocadb"
+        )
 
     def test_cjk_adds_vocadb_even_when_not_configured(self):
         config = make_config(["itunes"])
@@ -874,9 +871,7 @@ class TestVocadbPromotion:
     def test_disabled_vocadb_is_not_promoted(self):
         config = make_config(["itunes"], disabled=("vocadb",))
 
-        assert m.effective_metadata_sources(config, "初音ミク", "消失") == [
-            "itunes"
-        ]
+        assert m.effective_metadata_sources(config, "初音ミク", "消失") == ["itunes"]
 
     def test_none_is_not_promoted(self):
         config = make_config([], none_selected=True)
@@ -915,9 +910,7 @@ class TestMatching:
     def test_cover_by_another_artist_is_rejected(self):
         cover = {"title": "Гимн Рок-н-ролла", "artist": "Денис Малыхин"}
 
-        assert m.select_best_metadata(
-            [cover], "крик", "гимн рок н рола", 0.6, 0.8
-        ) is None
+        assert m.select_best_metadata([cover], "крик", "гимн рок н рола", 0.6, 0.8) is None
 
     def test_artist_similarity_boundary_is_applied(self):
         assert m.matching.MIN_ARTIST_SIMILARITY == 0.45
@@ -925,32 +918,24 @@ class TestMatching:
     def test_exact_match(self):
         candidate = {"title": "One More Time", "artist": "Daft Punk"}
 
-        scored = m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.6, 0.8
-        )
+        scored = m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.6, 0.8)
 
         assert scored["score"] == pytest.approx(1.0)
 
     def test_case_and_punctuation_differences(self):
         candidate = {"title": "one more time!", "artist": "DAFT PUNK"}
 
-        assert m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.6, 0.8
-        )
+        assert m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.6, 0.8)
 
     def test_unicode_title(self):
         candidate = {"title": "Мёртвый Анархист", "artist": "Король и Шут"}
 
-        assert m.select_best_metadata(
-            [candidate], "Король и Шут", "мёртвый анархист", 0.6, 0.8
-        )
+        assert m.select_best_metadata([candidate], "Король и Шут", "мёртвый анархист", 0.6, 0.8)
 
     def test_cjk_title(self):
         candidate = {"title": "初音ミクの消失", "artist": "初音ミク"}
 
-        assert m.select_best_metadata(
-            [candidate], "初音ミク", "初音ミクの消失", 0.6, 0.8
-        )
+        assert m.select_best_metadata([candidate], "初音ミク", "初音ミクの消失", 0.6, 0.8)
 
     def test_meaningful_unicode_is_preserved(self):
         assert m.normalize("がっこう") == "がっこう"
@@ -963,23 +948,17 @@ class TestMatching:
             "artist": "Queen",
         }
 
-        assert m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.6, 0.8
-        ) is None
+        assert m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.6, 0.8) is None
 
     def test_title_threshold_rejects_close_but_short_title(self):
         candidate = {"title": "One More Tim", "artist": "Daft Punk"}
 
-        assert m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.0, 0.99
-        ) is None
+        assert m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.0, 0.99) is None
 
     def test_missing_optional_metadata_does_not_invalidate(self):
         candidate = {"title": "One More Time", "artist": "Daft Punk"}
 
-        scored = m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.6, 0.8
-        )
+        scored = m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.6, 0.8)
 
         assert scored
         assert scored.get("album") is None
@@ -990,9 +969,7 @@ class TestMatching:
             {"title": "One More Time", "artist": "Daft Punk"},
         ]
 
-        scored = m.select_best_metadata(
-            candidates, "Daft Punk", "One More Time", 0.6, 0.8
-        )
+        scored = m.select_best_metadata(candidates, "Daft Punk", "One More Time", 0.6, 0.8)
 
         assert scored["artist"] == "Daft Punk"
 
@@ -1011,9 +988,7 @@ class TestMatching:
     def test_swapped_artist_and_title_are_matched(self):
         candidate = {"title": "One More Time", "artist": "Daft Punk"}
 
-        scored = m.select_best_metadata(
-            [candidate], "One More Time", "Daft Punk", 0.6, 0.8
-        )
+        scored = m.select_best_metadata([candidate], "One More Time", "Daft Punk", 0.6, 0.8)
 
         assert scored is not None
         assert scored["artist"] == "Daft Punk"
@@ -1023,9 +998,7 @@ class TestMatching:
     def test_better_of_normal_and_swapped_score_wins(self):
         candidate = {"title": "One More Time", "artist": "Daft Punk"}
 
-        scored = m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.6, 0.8
-        )
+        scored = m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.6, 0.8)
 
         assert scored["score"] == pytest.approx(1.0)
 
@@ -1053,9 +1026,7 @@ class TestProviders:
         runtime = make_runtime(session)
         config = make_config(["itunes"])
 
-        candidates = m.itunes_provider(
-            runtime, "Daft Punk", "One More Time", config
-        )
+        candidates = m.itunes_provider(runtime, "Daft Punk", "One More Time", config)
 
         assert candidates[0]["title"] == "One More Time"
         assert candidates[0]["cover_url"] == "https://img/640x640bb.jpg"
@@ -1086,9 +1057,7 @@ class TestProviders:
             )
         )
 
-        assert m.itunes_provider(
-            runtime, "a", "b", make_config(["itunes"])
-        ) == []
+        assert m.itunes_provider(runtime, "a", "b", make_config(["itunes"])) == []
 
     def test_invalid_json_is_a_provider_error(self):
         session = FakeSession(FakeResponse(json_error=ValueError("bad")))
@@ -1098,9 +1067,7 @@ class TestProviders:
             m.itunes_provider(runtime, "a", "b", make_config(["itunes"]))
 
     def test_network_error_is_a_provider_error(self):
-        session = FakeSession(
-            requests.ConnectionError("offline")
-        )
+        session = FakeSession(requests.ConnectionError("offline"))
         runtime = make_runtime(session)
 
         with pytest.raises(m.ProviderError):
@@ -1164,9 +1131,7 @@ class TestProviders:
         assert candidates[0]["duration"] == 320
 
     def test_deezer_api_error(self):
-        runtime = make_runtime(
-            FakeSession(FakeResponse({"error": {"message": "quota"}}))
-        )
+        runtime = make_runtime(FakeSession(FakeResponse({"error": {"message": "quota"}})))
 
         with pytest.raises(m.ProviderError, match="Deezer API error"):
             m.deezer_provider(runtime, "a", "b", make_config(["deezer"]))
@@ -1180,9 +1145,7 @@ class TestProviders:
                             "id": "rec-1",
                             "title": "One More Time",
                             "length": 320400,
-                            "artist-credit": [
-                                {"name": "Daft Punk", "joinphrase": ""}
-                            ],
+                            "artist-credit": [{"name": "Daft Punk", "joinphrase": ""}],
                             "releases": [
                                 {
                                     "id": "rel-1",
@@ -1277,9 +1240,7 @@ class TestProviders:
                             "albums": [
                                 {
                                     "name": "Album",
-                                    "mainPicture": {
-                                        "url": "/img/cover.jpg"
-                                    },
+                                    "mainPicture": {"url": "/img/cover.jpg"},
                                 }
                             ],
                         }
@@ -1303,9 +1264,7 @@ class TestProviders:
         monkeypatch.delenv("SPOTIFY_CLIENT_SECRET", raising=False)
         runtime = make_runtime()
 
-        assert m.spotify_provider(
-            runtime, "a", "b", make_config(["spotify"])
-        ) == []
+        assert m.spotify_provider(runtime, "a", "b", make_config(["spotify"])) == []
         assert capsys.readouterr().out == ""
 
     def test_spotify_401_sets_600_second_cooldown(self, monkeypatch):
@@ -1352,9 +1311,7 @@ class TestDurationHelpers:
 
 class TestQueryRelaxation:
     def test_variants_are_progressive_and_deduplicated(self):
-        assert m.providers.search.query_variants(
-            "КриК", "гимн рок н рола"
-        ) == [
+        assert m.providers.search.query_variants("КриК", "гимн рок н рола") == [
             "КриК гимн рок н рола",
             "гимн рок н рола КриК",
             "гимн рок н рола",
@@ -1468,18 +1425,24 @@ class TestQueryRelaxation:
         assert len(calls) == 5
 
     def test_none_and_non_dict_candidates_are_ignored(self):
-        assert m.providers.search.search_variants(
-            lambda query: None,
-            "A",
-            "B",
-            make_config(["deezer"]),
-        ) == []
-        assert m.providers.search.search_variants(
-            lambda query: ["not a dict"],
-            "A",
-            "B",
-            make_config(["deezer"]),
-        ) == []
+        assert (
+            m.providers.search.search_variants(
+                lambda query: None,
+                "A",
+                "B",
+                make_config(["deezer"]),
+            )
+            == []
+        )
+        assert (
+            m.providers.search.search_variants(
+                lambda query: ["not a dict"],
+                "A",
+                "B",
+                make_config(["deezer"]),
+            )
+            == []
+        )
 
     def test_itunes_uses_truncated_title_when_typo_breaks_search(self):
         session = FakeSession(
@@ -1534,24 +1497,21 @@ class TestQueryRelaxation:
         )
 
         assert candidates[0]["title"] == "One More Time"
-        assert session.calls[0]["params"]["q"] == (
-            'artist:"Daft Punk" track:"One More Time"'
-        )
+        assert session.calls[0]["params"]["q"] == ('artist:"Daft Punk" track:"One More Time"')
         assert session.calls[1]["params"]["q"] == "Daft Punk One More Time"
 
 
 class TestFallbackSources:
     def _install(self, monkeypatch, results, calls):
         for name in m.METADATA_PROVIDERS:
+
             def provider(runtime, artist, title, config, name=name):
                 calls.append(name)
                 return results.get(name, [])
 
             monkeypatch.setitem(m.PROVIDER_FUNCTIONS, name, provider)
 
-    def test_unconfigured_free_sources_are_tried_after_configured_miss(
-        self, monkeypatch
-    ):
+    def test_unconfigured_free_sources_are_tried_after_configured_miss(self, monkeypatch):
         calls = []
         self._install(
             monkeypatch,
@@ -1891,9 +1851,7 @@ class TestFailureRecovery:
         config = make_config(["deezer", "itunes"])
 
         first = m.resolve_metadata("Daft Punk", "One More Time", config, runtime)
-        second = m.resolve_metadata(
-            "Daft Punk", "One More Time", config, runtime
-        )
+        second = m.resolve_metadata("Daft Punk", "One More Time", config, runtime)
         assert first["source"] == "itunes"
         assert second["source"] == "itunes"
         assert health.in_cooldown("deezer")
@@ -1924,9 +1882,10 @@ class TestMetadataCache:
         )
 
         assert path.is_file()
-        assert m.MetadataCache(path).get(
-            "daft punk", "one  more time", "itunes"
-        )["title"] == "One More Time"
+        assert (
+            m.MetadataCache(path).get("daft punk", "one  more time", "itunes")["title"]
+            == "One More Time"
+        )
 
     def test_entries_are_independent_per_provider(self, tmp_path):
         cache = m.MetadataCache(tmp_path / m.CACHE_FILENAME)
@@ -1970,12 +1929,15 @@ class TestMetadataCache:
             {"title": "B", "artist": "A", "score": 0.9},
         )
 
-        assert cache.set(
-            "A",
-            "B",
-            "itunes",
-            {"title": "B", "artist": "A", "score": 0.5},
-        ) is False
+        assert (
+            cache.set(
+                "A",
+                "B",
+                "itunes",
+                {"title": "B", "artist": "A", "score": 0.5},
+            )
+            is False
+        )
         assert cache.get("A", "B", "itunes")["score"] == 0.9
 
     def test_unrelated_entries_survive_a_new_write(self, tmp_path):
@@ -2006,9 +1968,7 @@ class TestMetadataCache:
 
         assert m.MetadataCache(path).entries == {}
 
-    def test_disabled_provider_cache_is_not_used(
-        self, monkeypatch, tmp_path
-    ):
+    def test_disabled_provider_cache_is_not_used(self, monkeypatch, tmp_path):
         calls = []
 
         def fake_itunes(runtime, artist, title, config):
@@ -2075,9 +2035,7 @@ class TestMetadataCache:
 
 class TestArtwork:
     def test_itunes_artwork_is_upscaled(self):
-        assert m.upscale_itunes_artwork(
-            "https://img/100x100bb.jpg"
-        ) == "https://img/640x640bb.jpg"
+        assert m.upscale_itunes_artwork("https://img/100x100bb.jpg") == "https://img/640x640bb.jpg"
 
     def test_youtube_thumbnail_prefers_largest(self):
         video = {
@@ -2124,9 +2082,7 @@ class TestArtwork:
         assert m.IMAGE_FORMATS["gif"] == ("image/gif", ".gif")
         assert m.IMAGE_FORMATS["webp"] == ("image/webp", ".webp")
 
-    def test_download_cover_uses_signature_not_content_type(
-        self, monkeypatch, tmp_path
-    ):
+    def test_download_cover_uses_signature_not_content_type(self, monkeypatch, tmp_path):
         class Response:
             content = b"\x89PNG\r\n\x1a\nrest"
             headers = {"Content-Type": "image/jpeg"}
@@ -2150,9 +2106,7 @@ class TestArtwork:
         "content",
         [b"", b"<html>not an image</html>", b"RIFF\x00\x00\x00\x00WAVE"],
     )
-    def test_download_cover_rejects_invalid_images(
-        self, monkeypatch, tmp_path, content
-    ):
+    def test_download_cover_rejects_invalid_images(self, monkeypatch, tmp_path, content):
         class Response:
             def raise_for_status(self):
                 pass
@@ -2209,9 +2163,7 @@ class TestArtwork:
         assert path.read_bytes() == content
         assert not (tmp_path / "cover").exists()
 
-    def test_download_best_cover_falls_back_after_invalid_image(
-        self, monkeypatch, tmp_path
-    ):
+    def test_download_best_cover_falls_back_after_invalid_image(self, monkeypatch, tmp_path):
         class Response:
             def __init__(self, content, status=200):
                 self.content = content
@@ -2307,9 +2259,7 @@ class TestCli:
         assert "Match threshold: 0.0" in output
         assert "Title threshold: 1.0" in output
 
-    def test_invalid_threshold_type_is_rejected_by_argparse(
-        self, monkeypatch, capsys
-    ):
+    def test_invalid_threshold_type_is_rejected_by_argparse(self, monkeypatch, capsys):
         with pytest.raises(SystemExit) as exc:
             run_cli(monkeypatch, "--match-threshold", "abc", "--list-sources")
 
@@ -2421,16 +2371,17 @@ class TestMatchBranches:
         assert m.artist_similarity("Daft Punk", "") == 0.0
 
     def test_candidate_without_title_is_rejected(self):
-        assert m.select_best_metadata(
-            [{"artist": "Daft Punk"}], "Daft Punk", "One More Time", 0.6, 0.8
-        ) is None
+        assert (
+            m.select_best_metadata(
+                [{"artist": "Daft Punk"}], "Daft Punk", "One More Time", 0.6, 0.8
+            )
+            is None
+        )
 
     def test_candidate_below_overall_threshold_is_rejected(self):
         candidate = {"title": "One More Time", "artist": "Someone Else"}
 
-        assert m.select_best_metadata(
-            [candidate], "Daft Punk", "One More Time", 0.99, 0.5
-        ) is None
+        assert m.select_best_metadata([candidate], "Daft Punk", "One More Time", 0.99, 0.5) is None
 
     def test_non_dict_candidate_is_skipped(self):
         scored = m.select_best_metadata(
@@ -2482,9 +2433,7 @@ class TestProviderErrorBranches:
             FakeResponse({"results": ["nope", {"trackId": 1}]}),
         )
 
-        candidates = m.itunes_provider(
-            make_runtime(session), "a", "b", make_config(["itunes"])
-        )
+        candidates = m.itunes_provider(make_runtime(session), "a", "b", make_config(["itunes"]))
 
         assert candidates == []
 
@@ -2508,9 +2457,7 @@ class TestProviderErrorBranches:
             FakeResponse({"data": ["nope", {"noTitle": 1}]}),
         )
 
-        candidates = m.deezer_provider(
-            make_runtime(session), "a", "b", make_config(["deezer"])
-        )
+        candidates = m.deezer_provider(make_runtime(session), "a", "b", make_config(["deezer"]))
 
         assert candidates == []
 
@@ -2518,9 +2465,7 @@ class TestProviderErrorBranches:
         runtime = make_runtime(FakeSession(FakeResponse({"unexpected": 1})))
 
         with pytest.raises(m.ProviderError, match="invalid response"):
-            m.musicbrainz_provider(
-                runtime, "a", "b", make_config(["musicbrainz"])
-            )
+            m.musicbrainz_provider(runtime, "a", "b", make_config(["musicbrainz"]))
 
     def test_musicbrainz_skips_malformed_items(self):
         session = FakeSession(
@@ -2549,15 +2494,7 @@ class TestProviderErrorBranches:
                                 {
                                     "id": "rel-1",
                                     "title": "Discovery",
-                                    "media": [
-                                        {
-                                            "tracks": [
-                                                {
-                                                    "first-release-date": "2001"
-                                                }
-                                            ]
-                                        }
-                                    ],
+                                    "media": [{"tracks": [{"first-release-date": "2001"}]}],
                                 }
                             ],
                         }
@@ -2568,7 +2505,9 @@ class TestProviderErrorBranches:
         )
 
         candidates = m.musicbrainz_provider(
-            make_runtime(session), "Daft Punk", "One More Time",
+            make_runtime(session),
+            "Daft Punk",
+            "One More Time",
             make_config(["musicbrainz"]),
         )
 
@@ -2587,9 +2526,7 @@ class TestProviderErrorBranches:
             FakeResponse({"items": ["nope", {"id": 1}]}),
         )
 
-        candidates = m.vocadb_provider(
-            make_runtime(session), "a", "b", make_config(["vocadb"])
-        )
+        candidates = m.vocadb_provider(make_runtime(session), "a", "b", make_config(["vocadb"]))
 
         assert candidates == []
 
@@ -2617,32 +2554,24 @@ class TestProviderErrorBranches:
 
 class TestCoverArtArchiveBranches:
     def test_missing_release_id_returns_none(self):
-        assert m.cover_art_archive_url(
-            make_runtime(), None, make_config(["musicbrainz"])
-        ) is None
+        assert m.cover_art_archive_url(make_runtime(), None, make_config(["musicbrainz"])) is None
 
     def test_auth_error_is_cached_as_none(self):
         runtime = make_runtime(FakeSession(FakeResponse(status_code=401)))
 
-        assert m.cover_art_archive_url(
-            runtime, "rel-1", make_config(["musicbrainz"])
-        ) is None
+        assert m.cover_art_archive_url(runtime, "rel-1", make_config(["musicbrainz"])) is None
         assert runtime.cover_art_cache["rel-1"] is None
 
     def test_missing_cover_is_cached_as_none(self):
         runtime = make_runtime(FakeSession(FakeResponse(status_code=404)))
 
-        assert m.cover_art_archive_url(
-            runtime, "rel-2", make_config(["musicbrainz"])
-        ) is None
+        assert m.cover_art_archive_url(runtime, "rel-2", make_config(["musicbrainz"])) is None
         assert runtime.cover_art_cache["rel-2"] is None
 
     def test_images_not_a_list_returns_none(self):
         runtime = make_runtime(FakeSession(FakeResponse({"images": "x"})))
 
-        assert m.cover_art_archive_url(
-            runtime, "rel-3", make_config(["musicbrainz"])
-        ) is None
+        assert m.cover_art_archive_url(runtime, "rel-3", make_config(["musicbrainz"])) is None
 
     def test_skips_images_without_url_and_picks_largest(self):
         session = FakeSession(
@@ -2658,26 +2587,18 @@ class TestCoverArtArchiveBranches:
         )
         runtime = make_runtime(session)
 
-        assert m.cover_art_archive_url(
-            runtime, "rel-4", make_config(["musicbrainz"])
-        ) == "big"
+        assert m.cover_art_archive_url(runtime, "rel-4", make_config(["musicbrainz"])) == "big"
 
 
 class TestVocadbUrlHelpers:
     def test_absolute_vocadb_url_variants(self):
         assert m.absolute_vocadb_url(None) is None
         assert m.absolute_vocadb_url("//x/y") == "https://x/y"
-        assert (
-            m.absolute_vocadb_url("/img/a.jpg")
-            == "https://vocadb.net/img/a.jpg"
-        )
+        assert m.absolute_vocadb_url("/img/a.jpg") == "https://vocadb.net/img/a.jpg"
         assert m.absolute_vocadb_url("https://x/y") == "https://x/y"
 
     def test_picture_url_from_cover_key(self):
-        assert (
-            m.vocadb_picture_url({"coverUrl": "/img/c.jpg"})
-            == "https://vocadb.net/img/c.jpg"
-        )
+        assert m.vocadb_picture_url({"coverUrl": "/img/c.jpg"}) == "https://vocadb.net/img/c.jpg"
 
     def test_picture_url_none_when_absent(self):
         assert m.vocadb_picture_url("x", "y") is None
@@ -2697,9 +2618,7 @@ class TestSpotifyBranches:
         monkeypatch.setattr(m.providers.spotify, "get_spotify", boom)
 
         with pytest.raises(m.ProviderAuthError):
-            m.spotify_provider(
-                make_runtime(), "a", "b", make_config(["spotify"])
-            )
+            m.spotify_provider(make_runtime(), "a", "b", make_config(["spotify"]))
 
     def test_init_error(self, monkeypatch):
         from spotipy.exceptions import SpotifyException
@@ -2710,9 +2629,7 @@ class TestSpotifyBranches:
         monkeypatch.setattr(m.providers.spotify, "get_spotify", boom)
 
         with pytest.raises(m.ProviderError, match="authentication error"):
-            m.spotify_provider(
-                make_runtime(), "a", "b", make_config(["spotify"])
-            )
+            m.spotify_provider(make_runtime(), "a", "b", make_config(["spotify"]))
 
     def test_search_auth_error(self, monkeypatch):
         from spotipy.exceptions import SpotifyException
@@ -2748,9 +2665,7 @@ class TestSpotifyBranches:
         runtime.spotify_client = object()
         runtime.spotify_initialized = True
 
-        assert m.spotify_provider(
-            runtime, "a", "b", make_config(["spotify"])
-        ) == []
+        assert m.spotify_provider(runtime, "a", "b", make_config(["spotify"])) == []
 
     def test_candidate_includes_duration(self, monkeypatch):
         track = {
@@ -2760,16 +2675,12 @@ class TestSpotifyBranches:
             "artists": [{"name": "Artist"}],
             "album": {"name": "Album", "artists": [], "images": []},
         }
-        monkeypatch.setattr(
-            m.providers.spotify, "find_spotify_track", lambda *a, **k: track
-        )
+        monkeypatch.setattr(m.providers.spotify, "find_spotify_track", lambda *a, **k: track)
         runtime = make_runtime()
         runtime.spotify_client = object()
         runtime.spotify_initialized = True
 
-        candidates = m.spotify_provider(
-            runtime, "Artist", "Song", make_config(["spotify"])
-        )
+        candidates = m.spotify_provider(runtime, "Artist", "Song", make_config(["spotify"]))
 
         assert candidates[0]["duration"] == 214
 
@@ -2795,23 +2706,21 @@ class TestCacheBranches:
         cache = m.MetadataCache(tmp_path / m.CACHE_FILENAME)
         cache.set("A", "B", "itunes", {"title": "B", "score": "n/a"})
 
-        assert cache.set(
-            "A", "B", "itunes", {"title": "B", "score": 0.5}
-        ) is True
+        assert cache.set("A", "B", "itunes", {"title": "B", "score": 0.5}) is True
         assert cache.get("A", "B", "itunes")["score"] == 0.5
 
 
 class TestProcessSongDefaults:
     def test_builds_default_config_when_only_runtime_is_given(
-        self, monkeypatch, tmp_path,
+        self,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         monkeypatch.setattr(
             m.pipeline,
             "resolve_metadata",
-            lambda artist, title, config, runtime: m.fallback_metadata(
-                artist, title
-            ),
+            lambda artist, title, config, runtime: m.fallback_metadata(artist, title),
         )
         monkeypatch.setattr(m.pipeline, "find_youtube_video", lambda a, t, d=None: None)
 

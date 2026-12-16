@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-import src as m
-from src.errors import (
+import trackfetch as m
+from trackfetch.errors import (
     ConfigError,
     CoverError,
     ProviderAuthError,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import configparser
 import shutil
@@ -8,7 +9,7 @@ from pathlib import Path
 import pytest
 from conftest import FIXTURES, make_track
 
-import src as m
+import trackfetch as m
 
 
 @pytest.fixture

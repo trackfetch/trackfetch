@@ -1,10 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import re
 
 import pytest
 
-from src import colors
-from src.cli import build_parser
-from src.ui.helpfmt import HELP_POSITION, strip_ansi
+from trackfetch import colors
+from trackfetch.cli import build_parser
+from trackfetch.ui.helpfmt import HELP_POSITION, strip_ansi
 
 WIDTHS = (80, 100, 140)
 
@@ -141,9 +142,7 @@ class TestHelpOutput:
                     )
                 )
 
-                assert occurrences == 1, (
-                    f"{flag} is defined {occurrences} times"
-                )
+                assert occurrences == 1, f"{flag} is defined {occurrences} times"
 
     def test_no_duplicate_option_strings_in_parser(self):
         names = option_strings(build_parser())
@@ -179,7 +178,7 @@ class TestHelpOutput:
 
     @pytest.mark.parametrize("flag", ("-v", "--version"))
     def test_version_prints_and_exits(self, capsys, flag):
-        from src.config_pkg.constants import VERSION
+        from trackfetch.config_pkg.constants import VERSION
 
         with pytest.raises(SystemExit) as exc:
             build_parser().parse_args([flag])
@@ -371,7 +370,7 @@ class TestColorStability:
 
         def run(mode):
             return subprocess.run(
-                [sys.executable, "-m", "src", "-h", "--color", mode],
+                [sys.executable, "-m", "trackfetch", "-h", "--color", mode],
                 capture_output=True,
                 text=True,
                 env=env,
@@ -447,7 +446,7 @@ def cli_help(args, env_extra=None, width=100):
     env.update(env_extra or {})
 
     return subprocess.run(
-        [sys.executable, "-m", "src", *args],
+        [sys.executable, "-m", "trackfetch", *args],
         capture_output=True,
         text=True,
         env=env,
@@ -471,7 +470,7 @@ class TestThemeRoles:
             assert role in colors.ROLES
 
     def test_unknown_custom_role_is_rejected(self, tmp_path):
-        from src import themes
+        from trackfetch import themes
 
         path = tmp_path / "themes.ini"
         path.write_text("[mine]\nnotarole = #fff\n", encoding="utf-8")
@@ -494,19 +493,14 @@ class TestThemeRoles:
 
     def test_core_role_missing_is_an_error(self):
         palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-            if role != "accent"
+            role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES if role != "accent"
         }
 
         with pytest.raises(ValueError, match="missing"):
             colors.normalize_palette(palette)
 
     def test_normalize_keeps_explicit_help_roles(self):
-        palette = {
-            role: dict(colors.THEMES["cassette"][role])
-            for role in colors.ROLES
-        }
+        palette = {role: dict(colors.THEMES["cassette"][role]) for role in colors.ROLES}
         palette["heading"] = {"16": 31, "256": 196, "truecolor": (255, 0, 0)}
         palette.pop("flag")
 
@@ -595,11 +589,7 @@ class TestCliThemes:
     def test_custom_theme_applies_to_help(self, tmp_path):
         theme_file = tmp_path / "themes.ini"
         theme_file.write_text(
-            "[mine]\n"
-            "base = cassette\n"
-            "heading = #ff0000\n"
-            "prog = #00ff00\n"
-            "flag = #0000ff\n",
+            "[mine]\nbase = cassette\nheading = #ff0000\nprog = #00ff00\nflag = #0000ff\n",
             encoding="utf-8",
         )
 
@@ -642,9 +632,7 @@ class TestCliThemes:
         assert "usage: trackfetch" in strip_ansi(result.stdout)
 
     def test_unknown_theme_warns_and_prints_default(self):
-        result = cli_help(
-            ["-h", "--color", "always", "--color-theme", "nope"]
-        )
+        result = cli_help(["-h", "--color", "always", "--color-theme", "nope"])
 
         assert result.returncode == 0
         assert "usage: trackfetch" in strip_ansi(result.stdout)

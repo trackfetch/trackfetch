@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import shutil
 import sys
@@ -9,8 +10,8 @@ from mutagen.id3 import ID3
 from mutagen.mp4 import MP4
 from mutagen.oggopus import OggOpus
 
-import src as m
-from src import process_song
+import trackfetch as m
+from trackfetch import process_song
 
 
 @pytest.fixture
@@ -121,7 +122,10 @@ class TestProcessSong:
         ]
 
     def test_sidecar_lyrics_type_writes_lrc_next_to_audio(
-        self, pipeline, tmp_path, monkeypatch,
+        self,
+        pipeline,
+        tmp_path,
+        monkeypatch,
         make_ctx,
     ):
         monkeypatch.setattr(
@@ -154,7 +158,10 @@ class TestProcessSong:
         )
 
     def test_plain_lyrics_type_writes_no_lrc(
-        self, pipeline, tmp_path, monkeypatch,
+        self,
+        pipeline,
+        tmp_path,
+        monkeypatch,
         make_ctx,
     ):
         monkeypatch.setattr(
@@ -181,7 +188,10 @@ class TestProcessSong:
         assert not (tmp_path / "Daft Punk - One More Time.lrc").exists()
 
     def test_duration_is_forwarded_to_youtube_and_lyrics(
-        self, pipeline, tmp_path, monkeypatch,
+        self,
+        pipeline,
+        tmp_path,
+        monkeypatch,
         make_ctx,
     ):
         calls = []
@@ -258,13 +268,13 @@ class TestProcessSong:
             "a",
             "b",
         ) == (True, "downloaded")
-        assert (
-            "Lyrics: plain only (no synced version)"
-            in capsys.readouterr().out
-        )
+        assert "Lyrics: plain only (no synced version)" in capsys.readouterr().out
 
     def test_missing_lyrics_does_not_fail_download(
-        self, pipeline, tmp_path, capsys,
+        self,
+        pipeline,
+        tmp_path,
+        capsys,
         make_ctx,
     ):
         assert process_song(
@@ -313,7 +323,6 @@ class TestProcessSong:
             "b",
         ) == (True, "downloaded")
         assert not ID3(tmp_path / "Daft Punk - One More Time.mp3").getall("USLT")
-
 
     def test_opus(self, pipeline, tmp_path, make_ctx):
         assert process_song(
@@ -518,7 +527,10 @@ class TestProcessSong:
         ) == (False, "yt-dlp search failed")
 
     def test_music_fallback_with_no_match_is_not_a_result(
-        self, pipeline, tmp_path, monkeypatch,
+        self,
+        pipeline,
+        tmp_path,
+        monkeypatch,
         make_ctx,
     ):
         monkeypatch.setattr(m.pipeline, "find_youtube_video", m.youtube.find_youtube_video)
@@ -598,7 +610,11 @@ class TestProcessSong:
         assert "cover download failed" in capsys.readouterr().out
 
     def test_lrc_sidecar_error_is_not_fatal(
-        self, pipeline, tmp_path, monkeypatch, capsys,
+        self,
+        pipeline,
+        tmp_path,
+        monkeypatch,
+        capsys,
         make_ctx,
     ):
         def boom(*args):
@@ -676,11 +692,7 @@ class TestMain:
             if not pipeline["searched"]:
                 return pipeline["video"]
 
-            return (
-                None
-                if pipeline["searched"][-1] == ("Bad", "Song")
-                else pipeline["video"]
-            )
+            return None if pipeline["searched"][-1] == ("Bad", "Song") else pipeline["video"]
 
         monkeypatch.setattr(m.pipeline, "find_youtube_video", video_for)
 
@@ -900,7 +912,7 @@ class TestSoundcloudFallbackIntegration:
     @pytest.fixture(autouse=True)
     def offline(self, monkeypatch):
         """Never touch live SoundCloud; individual tests override as needed."""
-        from src import soundcloud
+        from trackfetch import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
@@ -915,7 +927,7 @@ class TestSoundcloudFallbackIntegration:
     )
 
     def prepare(self, pipeline, monkeypatch, age_restricted):
-        from src import soundcloud
+        from trackfetch import soundcloud
 
         soundcloud.reset_attempts()
         state = {"downloads": 0, "urls": []}
@@ -965,7 +977,10 @@ class TestSoundcloudFallbackIntegration:
         )
 
     def test_age_restriction_downloads_the_soundcloud_copy(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         state = self.prepare(pipeline, monkeypatch, True)
@@ -1005,7 +1020,10 @@ class TestSoundcloudFallbackIntegration:
         assert (tmp_path / "Daft Punk - One More Time.mp3").exists()
 
     def test_non_age_error_never_searches_soundcloud(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, False)
@@ -1028,7 +1046,10 @@ class TestSoundcloudFallbackIntegration:
         ) == (False, "yt-dlp download failed")
 
     def test_network_error_never_searches_soundcloud(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, False)
@@ -1051,7 +1072,10 @@ class TestSoundcloudFallbackIntegration:
         ) == (False, "yt-dlp download failed")
 
     def test_private_video_never_searches_soundcloud(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, False)
@@ -1061,20 +1085,26 @@ class TestSoundcloudFallbackIntegration:
             lambda *a, **k: pytest.fail("must not search"),
         )
 
-        assert process_song(
-            make_ctx(
-                output=tmp_path,
-                title_only=False,
-                source_config=self.config(),
-                input_artist="Daft Punk",
-                input_title="One More Time",
-            ),
-            "Daft Punk",
-            "One More Time",
-        )[0] is False
+        assert (
+            process_song(
+                make_ctx(
+                    output=tmp_path,
+                    title_only=False,
+                    source_config=self.config(),
+                    input_artist="Daft Punk",
+                    input_title="One More Time",
+                ),
+                "Daft Punk",
+                "One More Time",
+            )[0]
+            is False
+        )
 
     def test_disabled_fallback_keeps_the_original_reason(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, True)
@@ -1097,7 +1127,10 @@ class TestSoundcloudFallbackIntegration:
         ) == (False, "yt-dlp download failed")
 
     def test_preview_candidate_is_not_downloaded(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         state = self.prepare(pipeline, monkeypatch, True)
@@ -1124,7 +1157,10 @@ class TestSoundcloudFallbackIntegration:
         assert len(state["urls"]) == 1
 
     def test_no_match_does_not_download(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         state = self.prepare(pipeline, monkeypatch, True)
@@ -1151,7 +1187,10 @@ class TestSoundcloudFallbackIntegration:
         assert len(state["urls"]) == 1
 
     def test_soundcloud_download_failure_is_reported(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, True)
@@ -1187,7 +1226,10 @@ class TestSoundcloudFallbackIntegration:
         assert (ok, reason) == (False, "yt-dlp download failed")
 
     def test_fallback_runs_only_once_per_song(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         m.soundcloud.reset_attempts()
@@ -1240,7 +1282,10 @@ class TestSoundcloudFallbackIntegration:
         assert len(calls) == 1
 
     def test_soundcloud_artwork_fills_missing_cover(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         from mutagen.id3 import ID3
@@ -1297,7 +1342,10 @@ class TestSoundcloudFallbackIntegration:
         assert ID3(tmp_path / "Daft Punk - One More Time.mp3").getall("APIC")
 
     def test_candidate_blocked_after_verification_is_not_downloaded(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         state = self.prepare(pipeline, monkeypatch, True)
@@ -1329,7 +1377,10 @@ class TestSoundcloudFallbackIntegration:
         assert len(state["urls"]) == 1
 
     def test_soundcloud_thumbnail_is_used_without_a_thumbnail_list(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         from mutagen.id3 import ID3
@@ -1353,9 +1404,7 @@ class TestSoundcloudFallbackIntegration:
         monkeypatch.setattr(
             m.pipeline.soundcloud,
             "soundcloud_search",
-            lambda query, limit=5: [
-                self.candidate(thumbnail="https://i1.sndcdn.com/only.jpg")
-            ],
+            lambda query, limit=5: [self.candidate(thumbnail="https://i1.sndcdn.com/only.jpg")],
         )
         monkeypatch.setattr(
             m.pipeline.soundcloud,
@@ -1378,7 +1427,10 @@ class TestSoundcloudFallbackIntegration:
         assert ID3(tmp_path / "Daft Punk - One More Time.mp3").getall("APIC")
 
     def test_invalid_soundcloud_result_is_reported(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.prepare(pipeline, monkeypatch, True)
@@ -1418,7 +1470,10 @@ class TestSoundcloudFallbackIntegration:
         assert ok is False
 
     def test_preview_found_only_in_details_is_rejected(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         state = self.prepare(pipeline, monkeypatch, True)
@@ -1453,10 +1508,7 @@ class TestSoundcloudFallbackIntegration:
     def test_artwork_helper_handles_missing_thumbnails(self):
         assert m.pipeline._soundcloud_artwork({}) is None
         assert m.pipeline._soundcloud_artwork({"thumbnails": "x"}) is None
-        assert (
-            m.pipeline._soundcloud_artwork({"thumbnail": "https://t"})
-            == "https://t"
-        )
+        assert m.pipeline._soundcloud_artwork({"thumbnail": "https://t"}) == "https://t"
 
 
 class TestSoundcloudTrigger:
@@ -1474,22 +1526,26 @@ class TestSoundcloudTrigger:
         return m.build_source_config(argparse.Namespace(**values), {})
 
     def setup_soundcloud(self, monkeypatch, approved=True):
-        from src import soundcloud
+        from trackfetch import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
             m.pipeline.soundcloud,
             "soundcloud_search",
-            lambda query, limit=5: [
-                {
-                    "id": "sc1",
-                    "title": "Daft Punk - One More Time",
-                    "track": "Daft Punk - One More Time",
-                    "duration": 320,
-                    "uploader": "Daft Punk",
-                    "webpage_url": "https://soundcloud.com/daftpunk/one",
-                }
-            ] if approved else [],
+            lambda query, limit=5: (
+                [
+                    {
+                        "id": "sc1",
+                        "title": "Daft Punk - One More Time",
+                        "track": "Daft Punk - One More Time",
+                        "duration": 320,
+                        "uploader": "Daft Punk",
+                        "webpage_url": "https://soundcloud.com/daftpunk/one",
+                    }
+                ]
+                if approved
+                else []
+            ),
         )
         monkeypatch.setattr(
             m.pipeline.soundcloud,
@@ -1498,7 +1554,10 @@ class TestSoundcloudTrigger:
         )
 
     def test_default_trigger_does_not_run_on_missing_match(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1521,7 +1580,10 @@ class TestSoundcloudTrigger:
         ) == (False, "no YouTube result")
 
     def test_age_or_missing_runs_on_no_youtube_result(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1531,6 +1593,7 @@ class TestSoundcloudTrigger:
             lambda artist, title, duration=None: None,
         )
         m.youtube.LAST_SEARCH_HAD_CANDIDATES = False
+
         def fake_download(url, temp_dir, fmt="mp3", quality=None):
             path = temp_dir / f"audio.{fmt}"
             path.write_bytes(b"\x00" * 64)
@@ -1559,7 +1622,10 @@ class TestSoundcloudTrigger:
         assert (tmp_path / "Daft Punk - One More Time.mp3").exists()
 
     def test_age_or_missing_does_not_run_on_network_error(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1587,7 +1653,10 @@ class TestSoundcloudTrigger:
         ) == (False, "yt-dlp search failed")
 
     def test_any_trigger_runs_on_download_failure(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1626,7 +1695,10 @@ class TestSoundcloudTrigger:
         assert calls["n"] == 2
 
     def test_alone_any_trigger_keeps_the_default_off(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1659,7 +1731,10 @@ class TestSoundcloudTrigger:
         ) == (False, "yt-dlp download failed")
 
     def test_soundcloud_disabled_overrides_any_trigger(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1679,9 +1754,9 @@ class TestSoundcloudTrigger:
                 output=tmp_path,
                 title_only=False,
                 source_config=self.config(
-                soundcloud_enabled=False,
-                soundcloud_trigger="any",
-            ),
+                    soundcloud_enabled=False,
+                    soundcloud_trigger="any",
+                ),
                 input_artist="Daft Punk",
                 input_title="One More Time",
             ),
@@ -1690,7 +1765,10 @@ class TestSoundcloudTrigger:
         ) == (False, "no YouTube result")
 
     def test_blocked_trigger_runs_on_a_bot_wall(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         """A login/bot wall is not an age restriction, but it is a block."""
@@ -1733,7 +1811,10 @@ class TestSoundcloudTrigger:
         assert calls["n"] == 2
 
     def test_blocked_trigger_still_ignores_plain_download_errors(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1767,7 +1848,10 @@ class TestSoundcloudTrigger:
         ) == (False, "yt-dlp download failed")
 
     def test_age_trigger_ignores_a_bot_wall(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         """The default stays strict: only age restrictions count."""
@@ -1779,9 +1863,7 @@ class TestSoundcloudTrigger:
         )
 
         def fake_download(url, temp_dir, audio_format="mp3", audio_quality=None):
-            m.youtube.LAST_DOWNLOAD_ERROR = (
-                "ERROR: Sign in to confirm you're not a bot."
-            )
+            m.youtube.LAST_DOWNLOAD_ERROR = "ERROR: Sign in to confirm you're not a bot."
             return None
 
         monkeypatch.setattr(m.pipeline, "download_audio", fake_download)
@@ -1832,15 +1914,13 @@ class TestMusicPriority:
         return data
 
     def setup_soundcloud(self, monkeypatch, results=None):
-        from src import soundcloud
+        from trackfetch import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
             m.pipeline.soundcloud,
             "soundcloud_search",
-            lambda query, limit=5: (
-                [self.candidate()] if results is None else results
-            ),
+            lambda query, limit=5: [self.candidate()] if results is None else results,
         )
         monkeypatch.setattr(
             m.pipeline.soundcloud,
@@ -1849,7 +1929,10 @@ class TestMusicPriority:
         )
 
     def test_soundcloud_primary_downloads_without_youtube(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1872,12 +1955,13 @@ class TestMusicPriority:
         )
 
         assert (ok, reason) == (True, "downloaded")
-        assert pipeline["downloaded_urls"] == [
-            "https://soundcloud.com/daftpunk/one-more-time"
-        ]
+        assert pipeline["downloaded_urls"] == ["https://soundcloud.com/daftpunk/one-more-time"]
 
     def test_soundcloud_primary_falls_back_to_youtube(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch, results=[])
@@ -1895,12 +1979,13 @@ class TestMusicPriority:
         )
 
         assert (ok, reason) == (True, "downloaded")
-        assert pipeline["downloaded_urls"] == [
-            "https://www.youtube.com/watch?v=abc"
-        ]
+        assert pipeline["downloaded_urls"] == ["https://www.youtube.com/watch?v=abc"]
 
     def test_soundcloud_only_never_tries_youtube(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch, results=[])
@@ -1925,7 +2010,10 @@ class TestMusicPriority:
         assert (ok, reason) == (False, "no SoundCloud match")
 
     def test_youtube_only_never_tries_soundcloud_on_age_restriction(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         monkeypatch.setattr(
@@ -1935,9 +2023,7 @@ class TestMusicPriority:
         )
 
         def fake_download(url, temp_dir, audio_format="mp3", audio_quality=None):
-            m.youtube.LAST_DOWNLOAD_ERROR = (
-                "ERROR: Sign in to confirm your age."
-            )
+            m.youtube.LAST_DOWNLOAD_ERROR = "ERROR: Sign in to confirm your age."
             return None
 
         monkeypatch.setattr(m.pipeline, "download_audio", fake_download)
@@ -1960,7 +2046,10 @@ class TestMusicPriority:
         ) == (False, "yt-dlp download failed")
 
     def test_default_priority_keeps_youtube_first_and_falls_back(
-        self, pipeline, monkeypatch, tmp_path,
+        self,
+        pipeline,
+        monkeypatch,
+        tmp_path,
         make_ctx,
     ):
         self.setup_soundcloud(monkeypatch)
@@ -1969,9 +2058,7 @@ class TestMusicPriority:
             pipeline["downloaded_urls"].append(url)
 
             if "youtube" in url:
-                m.youtube.LAST_DOWNLOAD_ERROR = (
-                    "ERROR: Sign in to confirm your age."
-                )
+                m.youtube.LAST_DOWNLOAD_ERROR = "ERROR: Sign in to confirm your age."
                 return None
             path = temp_dir / f"audio.{audio_format}"
             path.write_bytes(b"\x00" * 64)
@@ -2054,7 +2141,7 @@ class TestSourceOrderAndTriggers:
         youtube_error,
         make_ctx,
     ):
-        from src import soundcloud
+        from trackfetch import soundcloud
 
         soundcloud.reset_attempts()
         monkeypatch.setattr(
@@ -2093,9 +2180,9 @@ class TestSourceOrderAndTriggers:
                 output=tmp_path,
                 title_only=False,
                 source_config=self.config(
-                music_sources=order,
-                soundcloud_trigger=trigger,
-            ),
+                    music_sources=order,
+                    soundcloud_trigger=trigger,
+                ),
                 input_artist="Daft Punk",
                 input_title="One More Time",
             ),

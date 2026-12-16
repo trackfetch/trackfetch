@@ -1,8 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import spotipy
 from conftest import FakeSpotify, make_track
 from spotipy.exceptions import SpotifyException
 
-import src as m
+import trackfetch as m
 
 
 class TestGetSpotify:

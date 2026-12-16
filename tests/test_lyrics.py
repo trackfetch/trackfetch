@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import shutil
 import sys
@@ -9,7 +10,7 @@ from mutagen.id3 import COMM, ID3, TCOM, TIT2, USLT
 from mutagen.mp4 import MP4
 from mutagen.oggopus import OggOpus
 
-import src as m
+import trackfetch as m
 
 CYRILLIC_LYRICS = "Привет, мир!\nВторая строка — с тире и «кавычками»."
 UNICODE_LYRICS = "Hello — “world”!\n第二行 🎵 & <special>"
@@ -42,13 +43,8 @@ def audio_payload(path):
     """Return the bytes after the leading ID3v2 tag."""
     data = path.read_bytes()
     assert data[:3] == b"ID3"
-    size = (
-        (data[6] << 21)
-        | (data[7] << 14)
-        | (data[8] << 7)
-        | data[9]
-    )
-    return data[10 + size:]
+    size = (data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]
+    return data[10 + size :]
 
 
 class FakeResponse:
@@ -107,9 +103,10 @@ class TestParseSyncedLyrics:
         ]
 
     def test_sorts_out_of_order_timestamps(self):
-        assert m.parse_synced_lyrics(
-            "[00:05.00]Later\n[00:01.00]Earlier\n"
-        ) == [("Earlier", 1000), ("Later", 5000)]
+        assert m.parse_synced_lyrics("[00:05.00]Later\n[00:01.00]Earlier\n") == [
+            ("Earlier", 1000),
+            ("Later", 5000),
+        ]
 
     def test_skips_blank_lines(self):
         assert m.parse_synced_lyrics("[00:01.00]   ") == []
@@ -276,17 +273,13 @@ class TestSelectLyrics:
 
 class TestSplitLyrics:
     def test_timed_only_lyrics_derive_plain_text(self):
-        plain, synced_entries = m.split_lyrics(
-            {"synced": "[00:01.00]One\n[00:02.00]Two"}
-        )
+        plain, synced_entries = m.split_lyrics({"synced": "[00:01.00]One\n[00:02.00]Two"})
 
         assert plain == "One\nTwo"
         assert synced_entries == [("One", 1000), ("Two", 2000)]
 
     def test_existing_plain_text_is_kept(self):
-        plain, synced_entries = m.split_lyrics(
-            {"plain": "Words", "synced": "[00:01.00]Words"}
-        )
+        plain, synced_entries = m.split_lyrics({"plain": "Words", "synced": "[00:01.00]Words"})
 
         assert plain == "Words"
         assert synced_entries == [("Words", 1000)]
@@ -425,9 +418,7 @@ class TestFetchLyrics:
             m.fetch_lyrics("Artist", "Song", runtime=runtime)
 
     def test_invalid_json_raises_provider_error(self):
-        runtime, _ = make_runtime(
-            FakeResponse(json_error=ValueError("bad json"))
-        )
+        runtime, _ = make_runtime(FakeResponse(json_error=ValueError("bad json")))
 
         with pytest.raises(m.ProviderError, match="invalid JSON"):
             m.fetch_lyrics("Artist", "Song", runtime=runtime)
@@ -878,11 +869,14 @@ class TestLrcSidecar:
         audio = tmp_path / "song.mp3"
         audio.write_bytes(b"audio")
 
-        assert m.write_lrc_sidecar(
-            audio,
-            {"synced": SYNCED_LRC},
-            lyrics_type,
-        ) is None
+        assert (
+            m.write_lrc_sidecar(
+                audio,
+                {"synced": SYNCED_LRC},
+                lyrics_type,
+            )
+            is None
+        )
         assert not (tmp_path / "song.lrc").exists()
 
     def test_sidecar_without_timed_lyrics_removes_stale_file(self, tmp_path):
@@ -891,11 +885,14 @@ class TestLrcSidecar:
         stale = tmp_path / "song.lrc"
         stale.write_text("[00:01.00]Old", encoding="utf-8")
 
-        assert m.write_lrc_sidecar(
-            audio,
-            {"plain": CYRILLIC_LYRICS},
-            "sidecar",
-        ) is None
+        assert (
+            m.write_lrc_sidecar(
+                audio,
+                {"plain": CYRILLIC_LYRICS},
+                "sidecar",
+            )
+            is None
+        )
         assert not stale.exists()
 
 
@@ -981,29 +978,21 @@ class TestLyricsCli:
         monkeypatch.setattr(sys, "argv", ["trackfetch", *map(str, args)])
         m.main()
 
-    def test_no_lyrics_is_shown_by_list_sources(
-        self, monkeypatch, tmp_path, capsys
-    ):
+    def test_no_lyrics_is_shown_by_list_sources(self, monkeypatch, tmp_path, capsys):
         monkeypatch.chdir(tmp_path)
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
         monkeypatch.delenv("TRACKFETCH_CONFIG", raising=False)
-        monkeypatch.setattr(
-            Path, "home", classmethod(lambda cls: tmp_path / "home")
-        )
+        monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
 
         self.run_cli(monkeypatch, "--list-sources", "--no-lyrics")
 
         assert "Lyrics embedding: disabled" in capsys.readouterr().out
 
-    def test_default_is_enabled_in_list_sources(
-        self, monkeypatch, tmp_path, capsys
-    ):
+    def test_default_is_enabled_in_list_sources(self, monkeypatch, tmp_path, capsys):
         monkeypatch.chdir(tmp_path)
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
         monkeypatch.delenv("TRACKFETCH_CONFIG", raising=False)
-        monkeypatch.setattr(
-            Path, "home", classmethod(lambda cls: tmp_path / "home")
-        )
+        monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
 
         self.run_cli(monkeypatch, "--list-sources")
 
@@ -1026,9 +1015,7 @@ class TestLyricsCli:
 
         assert "Lyrics embedding: disabled" in capsys.readouterr().out
 
-    def test_cli_enables_lyrics_over_disabled_config(
-        self, monkeypatch, tmp_path, capsys
-    ):
+    def test_cli_enables_lyrics_over_disabled_config(self, monkeypatch, tmp_path, capsys):
         config = tmp_path / "cfg.ini"
         config.write_text(
             "[trackfetch]\nlyrics_enabled = false\n",
@@ -1103,9 +1090,7 @@ class TestCacheCli:
         monkeypatch.chdir(tmp_path)
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
         monkeypatch.delenv("TRACKFETCH_CONFIG", raising=False)
-        monkeypatch.setattr(
-            Path, "home", classmethod(lambda cls: tmp_path / "home")
-        )
+        monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
 
     def test_list_sources_shows_enabled_by_default(self, monkeypatch, tmp_path, capsys):
         self.isolate(monkeypatch, tmp_path)
