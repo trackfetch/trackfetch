@@ -2,9 +2,9 @@ name: CI macOS (non-blocking)
 
 # Kept separate from ci.yml on purpose: ci.yml is the release gate that
 # release.yml calls on every push to master, and GitHub's macOS arm64 hosted
-# pool can leave a job queued for ~15 minutes before cancelling it. A macOS
-# job that never gets a runner must never block a release, so failures here
-# are informational only — the release pipeline does not depend on this file.
+# pool can leave a job queued for ~15 minutes before cancelling it. We use the
+# Intel runner label instead, which is far less congested. Failures here are
+# informational only — the release pipeline does not depend on this file.
 
 on:
   pull_request:
@@ -25,8 +25,8 @@ concurrency:
 
 jobs:
   test:
-    name: test (py${{ matrix.python }}, macos-latest)
-    runs-on: macos-latest
+    name: test (py${{ matrix.python }}, macos-15-intel)
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
@@ -45,8 +45,8 @@ jobs:
         run: pytest --cov=trackfetch --cov-report=term-missing --cov-fail-under=95
 
   nix:
-    name: nix (macos-latest)
-    runs-on: macos-latest
+    name: nix (macos-15-intel)
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
