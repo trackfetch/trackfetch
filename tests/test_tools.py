@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import hashlib
+import os
 import sys
 
 from trackfetch.core import dependencies, tools
@@ -56,7 +57,7 @@ def test_tool_env_appends_bundled_tools(tmp_path, monkeypatch):
 
     env = tools.tool_env()
 
-    assert env["PATH"].split(":") == ["/usr/bin", str(app / "tools")]
+    assert env["PATH"].split(os.pathsep) == ["/usr/bin", str(app / "tools")]
 
 
 def test_update_ytdlp_downloads_and_verifies(tmp_path, monkeypatch):
