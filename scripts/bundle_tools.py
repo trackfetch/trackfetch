@@ -6,6 +6,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import re
 import shutil
 import stat
 import tempfile
@@ -89,6 +90,16 @@ def checksum_for(text, name):
     raise SystemExit(f"checksum for {name} not found")
 
 
+def sha256_from_file(text, url):
+    """Extract a SHA-256 digest from either `hash  name` or certutil-style text."""
+    match = re.search(r"\b[0-9a-fA-F]{64}\b", text)
+
+    if not match:
+        raise SystemExit(f"sha256 checksum not found for {url}")
+
+    return match.group(0).lower()
+
+
 def make_executable(path):
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
@@ -131,7 +142,10 @@ def fetch_deno(target, tools, licenses):
     release = latest_release("denoland/deno")
     tag = release["tag_name"]
     base = f"https://github.com/denoland/deno/releases/download/{tag}"
-    checksum = fetch_text(f"{base}/{asset}.sha256sum").split()[0]
+    checksum = sha256_from_file(
+        fetch_text(f"{base}/{asset}.sha256sum"),
+        f"{base}/{asset}",
+    )
 
     with tempfile.TemporaryDirectory() as temp:
         archive = Path(temp) / "deno.zip"
