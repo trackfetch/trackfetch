@@ -11,6 +11,7 @@ depends=(
   'deno'
   'ffmpeg'
   'python'
+  'python-mcp'
   'python-mutagen'
   'python-pillow'
   'python-requests'

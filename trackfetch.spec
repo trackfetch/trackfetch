@@ -1,12 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from PyInstaller.utils.hooks import collect_submodules
+
 
 a = Analysis(
     ['src/trackfetch/__main__.py'],
     pathex=[],
     binaries=[],
     datas=[],
-    hiddenimports=['unidecode'],
+    hiddenimports=[
+        'unidecode',
+        'trackfetch.bridge',
+        'trackfetch.mcp_server',
+        *collect_submodules('mcp.server'),
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

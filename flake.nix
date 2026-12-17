@@ -27,6 +27,7 @@
           build-system = [ pkgs.python3Packages.setuptools ];
 
           dependencies = with pkgs.python3Packages; [
+            mcp
             mutagen
             pillow
             requests
@@ -76,6 +77,7 @@
           packages = [
             (pkgs.python3.withPackages (
               ps: with ps; [
+                mcp
                 mutagen
                 pillow
                 requests

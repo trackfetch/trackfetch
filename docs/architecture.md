@@ -20,6 +20,8 @@ src/trackfetch/
 ├── _lazy.py             Lazy name/submodule maps for the facade
 ├── cli.py               Parser composition, help setup and entry point
 ├── cli_options.py       Argument groups and option definitions
+├── bridge.py            Output-isolated programmatic API + config schema
+├── mcp_server.py        MCP stdio server (job queue + persistence)
 ├── errors.py            TrackFetchError hierarchy (config, tagging, cover)
 ├── enums.py             AudioFormat / MusicSource str-enums
 ├── protocols.py         AudioSource / Tagger runtime-checkable protocols
@@ -86,6 +88,11 @@ flowchart TD
         themes[ui/themes.py]
     end
 
+    subgraph integration["Optional integrations"]
+        mcp[mcp_server.py]
+        bridge[bridge.py]
+    end
+
     subgraph orchestration["Orchestration"]
         runner[core/runner.py]
         pipeline[core/pipeline.py]
@@ -137,6 +144,11 @@ flowchart TD
     interface --> state
     interface --> support
     interface --> foundation
+
+    integration --> orchestration
+    integration --> config
+    integration --> state
+    mcp --> bridge
 
     orchestration --> audio
     orchestration --> tagging
@@ -216,6 +228,27 @@ exist.
 - **Public names stay re-exported from `src/trackfetch/__init__.py`.** Tests and
   external code can keep using `trackfetch.normalize(...)`, while new code
   can import from the focused module directly.
+
+## Bridge and MCP server
+
+`bridge.py` is an optional programmatic layer over the existing pipeline. It
+may import `core/`, `config_pkg/` and presentational constants, but nothing in
+`cli.py`, `core/`, `audio/`, `providers/`, `metadata/`, `tagging/` or
+`config_pkg/` may import `bridge`. The CLI and its public facade never know it
+exists. `bridge.run()` validates config with the existing `build_source_config`
+and validators, reuses the runner's defaults, ffmpeg check, done/failed logs and
+`run_songs` loop (with optional `emit`/`cancel` hooks whose defaults preserve
+byte-for-byte CLI output), and captures internal stdout/stderr.
+
+`mcp_server.py` sits above the bridge and imports only `bridge` from the
+package (plus the official `mcp>=1.0` SDK, a regular dependency of the same
+PyPI package). It never imports the CLI or the core modules. The bridge never
+imports the MCP layer. The MCP server keeps a single background worker, queues
+jobs sequentially, persists `job.json` and `events.jsonl`, redacts configured
+secrets, and speaks MCP over stdio only; stdout is reserved for protocol
+messages and logs go to stderr. The PyInstaller spec lists `trackfetch.bridge`,
+`trackfetch.mcp_server` and the collected `mcp` submodules as hidden imports so
+the standalone build keeps both entry points working.
 
 ## Adding a metadata provider
 

@@ -736,6 +736,87 @@ Raise `--delay`, for example to `3`. Stopped runs continue where they left off.
 
 </details>
 
+## Bridge and MCP server
+
+### Python bridge
+
+`trackfetch.bridge` is an isolated programmatic API for scripts and bots. It
+reuses the normal config validation, ffmpeg/ffprobe check, `done.txt`/
+`failed.txt` handling and pipeline, while capturing all internal stdout/stderr
+and reporting progress through synchronous events:
+
+```python
+import threading
+from trackfetch import bridge
+
+events = []
+cancel = threading.Event()
+result = bridge.run(
+    {"output": "~/Music", "format": "mp3", "lyrics_enabled": True},
+    ["Daft Punk - One More Time"],
+    events.append,
+    cancel=cancel,
+)
+print(result["success"], result["skipped"], result["failed"])
+print(bridge.config_schema()["keys"]["format"])
+```
+
+Events are JSON-serialisable dicts: `started` (`total`), `track_started`
+(`index`, `total`, `artist`, `title`, `song`), `track_finished` (same track
+fields plus `status` = `success`/`skipped`/`failed` and `reason`) and
+`finished` (`success`, `skipped`, `failed`, `total`, `done_file`,
+`failed_file`, `cancelled`). The return value has the same summary fields as
+`finished`, plus `cancelled`. The CLI and package facade do not import the
+bridge, so their behaviour and output are unchanged.
+
+### MCP server
+
+The MCP stdio server ships in the same `trackfetch` package and is installed
+with its main dependencies, so AI agents can start and monitor downloads right
+away:
+
+```bash
+pip install trackfetch
+trackfetch-mcp
+# or
+python -m trackfetch.mcp_server
+```
+
+The server speaks MCP over **stdio** (logs go to stderr, stdout is reserved for
+the protocol). Jobs run sequentially on one background worker and are stored
+under `~/.local/state/trackfetch/mcp/` (override with
+`TRACKFETCH_MCP_STATE_DIR`). On restart, unfinished jobs are marked failed and
+history remains readable. Secrets such as the Spotify client secret are
+redacted from events, logs, persisted jobs and tool responses.
+
+MCP tools:
+
+- `get_config_schema` — all supported config keys, types, defaults, ranges and
+  descriptions.
+- `start_download(songs, config=None, output=None)` — queues a job and returns
+  `job_id`, `status` and `total` immediately.
+- `get_job(job_id, after_seq=0)` — status, counters, progress `i/N`, result or
+  error, and events with `seq > after_seq`.
+- `cancel_job(job_id)` — sets the bridge cancellation event and returns the
+  new state.
+- `list_jobs(limit=20)` — recent jobs, newest first.
+- `get_job_log(job_id, tail=200)` — last lines of the job log, redacted.
+
+Resource: `trackfetch://config/schema`.
+
+Example MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "trackfetch": {
+      "command": "trackfetch-mcp",
+      "args": []
+    }
+  }
+}
+```
+
 ## Development
 
 ```bash

@@ -37,6 +37,7 @@ class RunSummary:
     failed: int = 0
     # force SystemExit even for exit code 0 (empty song list)
     exit: bool = False
+    cancelled: bool = False
 
 
 @dataclass
@@ -51,16 +52,32 @@ def format_summary(label_text, value, role):
     return f"{colors.paint(label_text, role, 'bold')} {colors.paint(value, value_style)}"
 
 
-def run_songs(songs, logs: SongLogs, args, source_config, runtime, process_song):
+def run_songs(
+    songs, logs: SongLogs, args, source_config, runtime, process_song, *, emit=None, cancel=None
+):
     """Download every song, keeping done.txt/failed.txt in sync.
 
     ``process_song`` is passed in to avoid importing the pipeline eagerly.
+    Optional ``emit`` receives progress events and ``cancel`` is a threading.Event
+    checked between songs. With both omitted the behaviour and output are unchanged.
     """
     success = 0
     skipped = 0
     failed = 0
+    cancelled = False
+    total = len(songs)
+
+    def notify(event):
+        if emit is not None:
+            emit(event)
+
+    notify({"type": "started", "total": total})
 
     for number, (artist, title) in enumerate(songs, start=1):
+        if cancel is not None and cancel.is_set():
+            cancelled = True
+            break
+
         song_key = f"{artist} - {title}"
 
         print()
@@ -68,9 +85,25 @@ def run_songs(songs, logs: SongLogs, args, source_config, runtime, process_song)
         print(colors.progress(f"[{number}/{len(songs)}]"))
         print(colors.paint(song_key, "text", "bold"))
 
+        base_event = {
+            "index": number,
+            "total": total,
+            "artist": artist,
+            "title": title,
+        }
+        notify({"type": "track_started", **base_event, "song": song_key})
+
         if song_key in logs.done:
             print(colors.skip("SKIP: already completed"))
             skipped += 1
+            notify(
+                {
+                    "type": "track_finished",
+                    **base_event,
+                    "status": "skipped",
+                    "reason": "already_done",
+                }
+            )
             continue
 
         ctx = RunContext(
@@ -94,17 +127,28 @@ def run_songs(songs, logs: SongLogs, args, source_config, runtime, process_song)
 
             if reason == "exists":
                 skipped += 1
-
+                status = "skipped"
             else:
                 success += 1
+                status = "success"
 
         else:
             if not args.no_logs:
                 append_line(logs.failed_file, f"{song_key} | {reason}")
 
             failed += 1
+            status = "failed"
 
-        if number < len(songs):
+        notify(
+            {
+                "type": "track_finished",
+                **base_event,
+                "status": status,
+                "reason": reason,
+            }
+        )
+
+        if number < len(songs) and not (cancel is not None and cancel.is_set()):
             time.sleep(args.delay)
 
     print()
@@ -118,7 +162,22 @@ def run_songs(songs, logs: SongLogs, args, source_config, runtime, process_song)
         print(f"{colors.label('DONE FILE:')} {colors.muted(logs.done_file)}")
         print(f"{colors.label('FAILED FILE:')} {colors.muted(logs.failed_file)}")
 
-    return RunSummary(0, success, skipped, failed)
+    done_file = str(logs.done_file) if logs.done_file is not None else None
+    failed_file = str(logs.failed_file) if logs.failed_file is not None else None
+    notify(
+        {
+            "type": "finished",
+            "success": success,
+            "skipped": skipped,
+            "failed": failed,
+            "total": total,
+            "done_file": done_file,
+            "failed_file": failed_file,
+            "cancelled": cancelled,
+        }
+    )
+
+    return RunSummary(0, success, skipped, failed, cancelled=cancelled)
 
 
 def _error(message):

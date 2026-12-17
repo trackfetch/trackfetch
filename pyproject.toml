@@ -12,6 +12,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "ByteMe6" }]
 requires-python = ">=3.10"
 dependencies = [
+    "mcp>=1.0",
     "mutagen>=1.47",
     "Pillow>=10.0",
     "requests>=2.31",
@@ -42,6 +43,7 @@ Changelog = "https://github.com/trackfetch/trackfetch/blob/master/CHANGELOG.md"
 
 [project.scripts]
 trackfetch = "trackfetch:main"
+trackfetch-mcp = "trackfetch.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["trackfetch", "trackfetch.*"]
@@ -64,5 +66,5 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["src/trackfetch/core", "src/trackfetch/providers"]
+files = ["src/trackfetch/core", "src/trackfetch/providers", "src/trackfetch/bridge.py", "src/trackfetch/mcp_server.py"]
 ignore_missing_imports = true

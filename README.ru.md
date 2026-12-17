@@ -683,6 +683,86 @@ trackfetch проверяет наличие FFmpeg перед обработк�
 
 </details>
 
+## Мост bridge и MCP-сервер
+
+### Программный мост
+
+`trackfetch.bridge` — изолированный программный API для скриптов и ботов. Он
+переиспользует обычную валидацию конфига, проверку ffmpeg/ffprobe, логи
+`done.txt`/`failed.txt` и конвейер, подавляет внутренний stdout/stderr и
+сообщает прогресс синхронными событиями:
+
+```python
+import threading
+from trackfetch import bridge
+
+events = []
+cancel = threading.Event()
+result = bridge.run(
+    {"output": "~/Music", "format": "mp3", "lyrics_enabled": True},
+    ["Daft Punk - One More Time"],
+    events.append,
+    cancel=cancel,
+)
+print(result["success"], result["skipped"], result["failed"])
+print(bridge.config_schema()["keys"]["format"])
+```
+
+События — JSON-сериализуемые словари: `started` (`total`), `track_started`
+(`index`, `total`, `artist`, `title`, `song`), `track_finished` (те же поля
+трека плюс `status` = `success`/`skipped`/`failed` и `reason`) и `finished`
+(`success`, `skipped`, `failed`, `total`, `done_file`, `failed_file`,
+`cancelled`). Возврат содержит те же итоговые поля, что и `finished`, плюс
+`cancelled`. CLI и публичный фасад не импортируют bridge, поэтому их поведение
+и вывод не меняются.
+
+### MCP-сервер
+
+MCP-сервер поверх stdio входит в тот же пакет `trackfetch` и ставится вместе с
+основными зависимостями, так что AI-агенты могут запускать и отслеживать
+загрузки сразу:
+
+```bash
+pip install trackfetch
+trackfetch-mcp
+# или
+python -m trackfetch.mcp_server
+```
+
+Сервер работает по **stdio** (логи идут в stderr, stdout зарезервирован под
+протокол). Задания выполняются последовательно одним фоновым воркером и
+хранятся в `~/.local/state/trackfetch/mcp/` (переопределяется
+`TRACKFETCH_MCP_STATE_DIR`). После рестарта незавершённые задания помечаются
+failed, а история остаётся доступной. Секреты (например, Spotify client
+secret) редактируются в событиях, логах, сохранённых заданиях и ответах tools.
+
+MCP tools:
+
+- `get_config_schema` — все ключи конфига, типы, дефолты, диапазоны и описания.
+- `start_download(songs, config=None, output=None)` — ставит задание в очередь
+  и сразу возвращает `job_id`, `status` и `total`.
+- `get_job(job_id, after_seq=0)` — состояние, счётчики, прогресс `i/N`,
+  итог/ошибка и события с `seq > after_seq`.
+- `cancel_job(job_id)` — выставляет cancel-событие моста и возвращает новое
+  состояние.
+- `list_jobs(limit=20)` — последние задания, сначала новые.
+- `get_job_log(job_id, tail=200)` — последние строки лога задания без секретов.
+
+Ресурс: `trackfetch://config/schema`.
+
+Пример подключения MCP-клиента:
+
+```json
+{
+  "mcpServers": {
+    "trackfetch": {
+      "command": "trackfetch-mcp",
+      "args": []
+    }
+  }
+}
+```
+
 ## Разработка
 
 ```bash

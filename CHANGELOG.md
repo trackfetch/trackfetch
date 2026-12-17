@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Isolated programmatic bridge (`trackfetch.bridge`) with `run(config, songs,
+  emit, cancel=None)` and `config_schema()`. It reuses the existing config,
+  ffmpeg/ffprobe checks, done/failed logs, delay and pipeline, emits
+  JSON-serialisable progress events, honours cancellation between tracks and
+  captures internal stdout/stderr so CLI output and behaviour stay unchanged.
+- MCP stdio server included in the main package (`trackfetch.mcp_server`,
+  `mcp>=1.0` dependency, console script `trackfetch-mcp`,
+  `python -m trackfetch.mcp_server`). It runs download jobs sequentially on one
+  background worker, persists `job.json` and `events.jsonl` under the user state
+  directory (or `TRACKFETCH_MCP_STATE_DIR`), redacts secrets and exposes
+  `get_config_schema`, `start_download`, `get_job`, `cancel_job`, `list_jobs`,
+  `get_job_log` and the `trackfetch://config/schema` resource.
+
 ## [2.4.0] - 2026-11-26
 
 ### Added
