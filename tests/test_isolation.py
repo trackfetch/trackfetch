@@ -87,5 +87,6 @@ def test_importing_cli_does_not_load_bridge_or_mcp_server():
         "assert 'trackfetch.mcp_server' not in sys.modules\n"
     )
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(SRC)
+    existing = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = f"{SRC}{os.pathsep}{existing}" if existing else str(SRC)
     subprocess.run([sys.executable, "-c", code], env=env, check=True)
