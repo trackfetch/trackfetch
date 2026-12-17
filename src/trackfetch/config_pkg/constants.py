@@ -29,7 +29,7 @@ AUDIO_FORMATS = {
     ],
 }
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 USER_AGENT = f"trackfetch/{VERSION} (https://github.com/trackfetch/trackfetch)"
 
 METADATA_PROVIDERS = (
