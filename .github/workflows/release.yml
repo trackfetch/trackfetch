@@ -3,8 +3,12 @@ name: Build & Release
 # Every push to master runs CI. A release is published only when the
 # version in pyproject.toml has no matching vX.Y.Z tag yet.
 #
+# When a Dependabot pip update is merged, the patch version is bumped
+# automatically and released as x.y.z+1 (unless the current version has no tag
+# yet, in which case that version is released as usual).
+#
 # GITHUB_TOKEN may not create a tag on a commit that edits .github/workflows/,
-# so bump the version in a commit that leaves workflow files untouched.
+# so the bump commit only touches pyproject.toml, constants.py and CHANGELOG.md.
 #
 # PyPI uploads use trusted publishing and stay off until the PYPI_PUBLISH
 # repository variable is "true". A version missing from PyPI is uploaded
@@ -26,21 +30,82 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   version:
+    needs: [ci]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
       tag: ${{ steps.check.outputs.tag }}
       release: ${{ steps.check.outputs.release }}
       pypi: ${{ steps.check.outputs.pypi }}
+      sha: ${{ steps.check.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
-      - id: check
-        name: Detect version change
+        with:
+          fetch-depth: 0
+      - id: dependabot
+        name: Detect Dependabot dependency update
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          bump=false
+          if [ "$EVENT_NAME" = "push" ] \
+            && [ -n "$BEFORE" ] \
+            && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git log --format='%an <%ae>' "$BEFORE..$HEAD_SHA" | grep -qi dependabot \
+              && git diff --name-only "$BEFORE...$HEAD_SHA" -- pyproject.toml requirements.txt \
+                | grep -q .; then
+              bump=true
+            fi
+          fi
+          echo "bump=$bump" >> "$GITHUB_OUTPUT"
+      - id: current
+        name: Check current version
         run: |
           version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
+          fi
+      - id: bump
+        name: Bump patch version for Dependabot update
+        if: steps.dependabot.outputs.bump == 'true' && steps.current.outputs.tagged == 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          notes=()
+          while IFS= read -r subject; do
+            if [ -n "$subject" ]; then
+              notes+=(--note "$subject")
+            fi
+          done < <(git log --format='%s' "$BEFORE..$HEAD_SHA" \
+            -- pyproject.toml requirements.txt | grep -E '^build\(deps' || true)
+          new_version=$(python3 scripts/bump_version.py "${notes[@]}")
+          echo "version=$new_version" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml src/trackfetch/config_pkg/constants.py CHANGELOG.md
+          git commit -m "release: bump version to $new_version"
+          git push origin HEAD:master
+      - id: check
+        name: Detect version change
+        env:
+          BUMPED_VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          if [ -n "$BUMPED_VERSION" ]; then
+            version="$BUMPED_VERSION"
+          else
+            version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          fi
           tag="v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
             echo "release=false" >> "$GITHUB_OUTPUT"
             echo "::notice::$tag already released, skipping release"
@@ -72,6 +137,8 @@ jobs:
           - { os: windows-11-arm,   target: windows-arm64,  archive: trackfetch-windows-arm64.zip,      binary: dist/trackfetch/trackfetch.exe }
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -120,6 +187,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           path: assets
@@ -161,7 +230,7 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ needs.version.outputs.sha }}
           name: ${{ needs.version.outputs.tag }} trackfetch
           body_path: notes.md
           make_latest: true
@@ -181,7 +250,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.release == 'true' && github.sha || needs.version.outputs.tag }}
+          ref: ${{ needs.version.outputs.release == 'true' && needs.version.outputs.sha || needs.version.outputs.tag }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
