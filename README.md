@@ -7,9 +7,17 @@
 
 Turn a simple list of songs into an offline music library with metadata, cover art and lyrics when available. Trackfetch searches for matching audio on YouTube and can use SoundCloud as a fallback.
 
-**[Install desktop CLI](#install)** · **[Download for Android](https://github.com/trackfetch/trackfetch-android-gui)** · [Quick start](#quick-start) · [How it works](#how-it-works)
+**[Install desktop CLI](#install)** · **[Download for Android](https://github.com/trackfetch/trackfetch-android-gui/releases/latest)** · [Quick start](#quick-start) · [How it works](#how-it-works)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
+
+
+<p align="center">
+  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&amp;label=release&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&amp;style=flat-square&amp;label=build&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/blob/master/LICENSE"><img alt="GPL-3.0-or-later license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&amp;labelColor=15122B"></a>
+</p>
 
 ## One list, a library of files
 

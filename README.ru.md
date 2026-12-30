@@ -3,21 +3,29 @@
   <img src=".github/assets/hero-light.svg" alt="trackfetch — Твоя музыка. Твои файлы. Твоя библиотека." width="100%">
 </picture>
 
-# Создайте офлайн-музыкальную библиотеку
+# Создай офлайн-музыкальную библиотеку
 
-Превратите простой список песен в офлайн-библиотеку с метаданными, обложками и текстами, когда они доступны. Trackfetch ищет подходящее аудио на YouTube и может использовать SoundCloud как резервный источник.
+Преврати простой список песен в офлайн-библиотеку с метаданными, обложками и текстами, когда они доступны. Trackfetch ищет подходящее аудио на YouTube и может использовать SoundCloud как резервный источник.
 
-**[Установить CLI](#установка)** · **[Скачать для Android](https://github.com/trackfetch/trackfetch-android-gui/blob/main/README.ru.md)** · [Быстрый старт](#быстрый-старт) · [Как это работает](#как-это-работает)
+**[Установить CLI](#установка)** · **[Скачать для Android](https://github.com/trackfetch/trackfetch-android-gui/releases/latest)** · [Быстрый старт](#быстрый-старт) · [Как это работает](#как-это-работает)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
+
+<p align="center">
+  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&amp;label=release&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&amp;style=flat-square&amp;label=build&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/blob/master/LICENSE"><img alt="GPL-3.0-or-later license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&amp;labelColor=15122B"></a>
+</p>
+
 ## Один список — библиотека файлов
 
-Запишите по одной строке `Исполнитель - Название`. Trackfetch найдёт подходящее аудио и добавит доступные метаданные, обложку и текст песни. Длинный список можно остановить и продолжить позже.
+Запиши по одной строке `Исполнитель - Название`. Trackfetch найдёт подходящее аудио и добавит доступные метаданные, обложку и текст песни. Длинный список можно остановить и продолжить позже.
 
 <img src=".github/assets/demo.svg" alt="Демонстрация терминала" width="100%">
 
-- **Выбор формата** — MP3, M4A или Opus — для вашего плеера.
+- **Выбор формата** — MP3, M4A или Opus — для твоего плеера.
 - **Ключ Spotify не нужен** — Источник метаданных iTunes по умолчанию работает без ключа. Spotify необязателен.
 - **Для больших списков** — Готовые треки и ошибки записываются, чтобы продолжить работу и разобраться с проблемами.
 
@@ -41,7 +49,7 @@
 
 **Нужно вводить песни вручную?** Можно использовать экспортированный текстовый список; см. [плейлисты из стриминговых сервисов](#плейлисты-из-стриминговых-сервисов).
 
-**Совпадения всегда точны?** Нет. Проверяйте результат, особенно для неоднозначных названий.
+**Совпадения всегда точны?** Нет. Проверяй результат, особенно для неоднозначных названий.
 
 ## Установка
 

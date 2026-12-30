@@ -7,9 +7,17 @@
 
 Перетвори простий список пісень на офлайн-бібліотеку з метаданими, обкладинками й текстами, коли вони доступні. Trackfetch шукає аудіо на YouTube і може використовувати SoundCloud як резервне джерело.
 
-**[Встановити CLI](#встановлення)** · **[Завантажити для Android](https://github.com/trackfetch/trackfetch-android-gui/blob/main/README.uk.md)** · [Швидкий старт](#швидкий-старт) · [Як це працює](#як-це-працює)
+**[Встановити CLI](#встановлення)** · **[Завантажити для Android](https://github.com/trackfetch/trackfetch-android-gui/releases/latest)** · [Швидкий старт](#швидкий-старт) · [Як це працює](#як-це-працює)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
+
+
+<p align="center">
+  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&amp;label=release&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&amp;style=flat-square&amp;label=build&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/blob/master/LICENSE"><img alt="GPL-3.0-or-later license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&amp;labelColor=15122B"></a>
+</p>
 
 ## Один список — бібліотека файлів
 
