@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-  <img src=".github/assets/hero-light.svg" alt="trackfetch — Твоя музика. Твої файли. Твоя бібліотека." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.uk.svg">
+  <img alt="trackfetch: текстовий файл із піснями на вході, MP3 з тегами й обкладинками на виході" src=".github/assets/banner-light.uk.svg" width="100%">
 </picture>
 
 # Створи офлайн-музичну бібліотеку
