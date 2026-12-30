@@ -1,41 +1,28 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.uk.svg">
-  <img alt="trackfetch: текстовий файл із піснями на вході, MP3 з тегами й обкладинками на виході" src=".github/assets/banner-light.uk.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+  <img src=".github/assets/hero-light.svg" alt="trackfetch — Твоя музика. Твої файли. Твоя бібліотека." width="100%">
 </picture>
 
-**Створіть офлайн-музичну бібліотеку з текстового списку.** trackfetch знаходить відповідне аудіо та зберігає треки з метаданими й обкладинками. [Встановити CLI](#install) · [Застосунок Android](https://github.com/trackfetch/trackfetch-android-gui/blob/main/README.uk.md)
+# Створи офлайн-музичну бібліотеку
 
+Перетвори простий список пісень на офлайн-бібліотеку з метаданими, обкладинками й текстами, коли вони доступні. Trackfetch шукає аудіо на YouTube і може використовувати SoundCloud як резервне джерело.
 
-<p align="center">
-  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Останній реліз" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&label=release&labelColor=15122B&color=FFB547"></a>
-  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&label=pypi&labelColor=15122B&color=FFB547"></a>
-  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Статус збірки" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&style=flat-square&label=build&labelColor=15122B"></a>
-  <a href="#встановлення"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="#готовий-бінарний-файл"><img alt="Linux, macOS і Windows на x86_64 та ARM64" src="https://img.shields.io/badge/linux%20%C2%B7%20macos%20%C2%B7%20windows-x86__64%20%2B%20arm64-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="LICENSE"><img alt="Ліцензія: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="https://gitdiagram.com/trackfetch/trackfetch?utm_source=readme&utm_medium=badge"><img alt="Схема архітектури" src="https://gitdiagram.com/diagram-badge.svg"></a>
-</p>
+**[Встановити CLI](#встановлення)** · **[Завантажити для Android](https://github.com/trackfetch/trackfetch-android-gui/blob/main/README.uk.md)** · [Швидкий старт](#швидкий-старт) · [Як це працює](#як-це-працює)
 
-<p align="center">
-  <a href="README.md">English</a> · <b>Українська</b> · <a href="README.ru.md">Русский</a>
-</p>
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
-<p align="center">
-  <a href="#встановлення">Встановлення</a> ·
-  <a href="#швидкий-старт">Швидкий старт</a> ·
-  <a href="#плейлисти-зі-стрімінгових-сервісів">Плейлисти зі стрімінгів</a> ·
-  <a href="#використання">Використання</a> ·
-  <a href="#як-це-працює">Як це працює</a> ·
-  <a href="#усунення-несправностей">Усунення несправностей</a>
-</p>
+## Один список — бібліотека файлів
 
-<br>
+Запиши по одному рядку `Виконавець - Назва`. Trackfetch шукає відповідне аудіо й додає доступні метадані, обкладинку та текст пісні. Зупини й продовж довгий список пізніше.
 
-<img alt="Запис термінала: trackfetch пропускає дві вже завантажені пісні, знаходить Daft Punk - One More Time у Spotify, оцінює п'ять результатів YouTube, завантажує найкращий і зберігає MP3 з тегами" src=".github/assets/demo.svg" width="100%">
+<img src=".github/assets/demo.svg" alt="Демонстрація термінала" width="100%">
 
-<br>
+- **Обери формат** — MP3, M4A або Opus — для твого плеєра.
+- **Ключ Spotify не потрібен** — Джерело метаданих iTunes за замовчуванням працює без ключа. Spotify необов’язковий.
+- **Для довгих списків** — Готові треки та помилки записуються, щоб можна було продовжити роботу.
 
-trackfetch читає звичайний текстовий файл, де в кожному рядку записано `Виконавець - Назва`. Для кожної пісні він бере метадані й обкладинку з налаштованих безкоштовних джерел, обирає найвідповідніше аудіо на YouTube і зберігає MP3 з повними ID3-тегами. Роботу можна перервати будь-коли й продовжити пізніше, навіть якщо у списку тисяча пісень.
+<details>
+<summary>Докладніше про зіставлення та формати</summary>
 
 - **Налаштовувані метадані.** iTunes (за замовчуванням), Deezer, MusicBrainz, VocaDB і необов'язковий Spotify. Порядок задається через `-s`, а непотрібні джерела можна вимикати.
 - **Обкладинка альбому.** Обкладинка береться з джерела-переможця, потім із Cover Art Archive для MusicBrainz, потім із прев'ю YouTube. Вона зменшується до 640×640 і перекодовується, якщо важить більше 100 КіБ.
@@ -46,9 +33,19 @@ trackfetch читає звичайний текстовий файл, де в к
 - **Будь-яка абетка.** Кирилиця та інші нелатинські назви правильно зіставляються й зберігаються в іменах файлів. Символи, заборонені в іменах файлів, замінюються.
 - **Python не потрібен.** Готові бінарні файли для Linux, macOS і Windows на x86_64 та ARM64.
 
+</details>
+
+## Часті запитання
+
+**Чи завантажує trackfetch аудіо зі Spotify?** Ні. Spotify — необов’язкове джерело метаданих; аудіо надходить із налаштованих музичних джерел.
+
+**Чи треба вводити пісні вручну?** Можна скористатися експортованим текстовим списком; див. [плейлисти зі стрімінгових сервісів](#плейлисти-зі-стрімінгових-сервісів).
+
+**Чи завжди збіг правильний?** Ні. Перевіряй результат, особливо для неоднозначних назв.
+
 ## Встановлення
 
-Обери будь-який спосіб. Homebrew і Nix самі встановлюють yt-dlp, FFmpeg і Deno; для інших способів їх треба встановити окремо ([див. нижче](#залежності)). Джерелу iTunes за замовчуванням ключ API не потрібен. Безкоштовний ключ Spotify API необов'язковий і потрібен лише якщо вибрати Spotify ([як його отримати](#ключі-spotify)).
+Homebrew і Nix надають потрібні інструменти; готові архіви містять їх усередині. Для pipx і встановлення з джерел інструменти потрібні окремо ([залежності](#залежності)). Джерелу iTunes за замовчуванням ключ API не потрібен. Безкоштовний ключ Spotify API необов'язковий і потрібен лише якщо вибрати Spotify ([як його отримати](#ключі-spotify)).
 
 ### Homebrew
 
@@ -685,6 +682,9 @@ trackfetch перевіряє наявність FFmpeg перед обробк�
 
 </details>
 
+<details>
+<summary>Додатково: міст bridge і MCP-сервер</summary>
+
 ## Міст bridge і MCP-сервер
 
 ### Програмний міст
@@ -764,6 +764,8 @@ MCP tools:
   }
 }
 ```
+
+</details>
 
 ## Розробка
 
