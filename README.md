@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-  <img src=".github/assets/hero-light.svg" alt="trackfetch — Your music. Your files. Your library." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-dark.svg">
+  <img src="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-light.svg" alt="trackfetch — Your music. Your files. Your library." width="100%">
 </picture>
 
 # Build an offline music library
@@ -15,7 +15,7 @@ Turn a simple list of songs into an offline music library with metadata, cover a
 
 Write one `Artist - Title` per line. Trackfetch looks up a match, saves the audio and adds available metadata, cover art and lyrics. Stop and resume a long list without starting over.
 
-<img src=".github/assets/demo.svg" alt="See the terminal demo" width="100%">
+<img src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/demo.svg" alt="See the terminal demo" width="100%">
 
 - **Choose a format** — MP3, M4A or Opus; choose the format that suits your player.
 - **No Spotify key required** — The default iTunes metadata source works without credentials. Spotify is optional.
