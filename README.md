@@ -3,6 +3,9 @@
   <img alt="trackfetch: a text file of songs in, tagged MP3s with cover art out" src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/banner-light.svg" width="100%">
 </picture>
 
+**Build an offline music library from a text list.** trackfetch finds matching audio and saves tracks with metadata and cover art. [Install the CLI](#install) · [Android app](https://github.com/trackfetch/trackfetch-android-gui#readme)
+
+
 <p align="center">
   <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&label=release&labelColor=15122B&color=FFB547"></a>
   <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&label=pypi&labelColor=15122B&color=FFB547"></a>
