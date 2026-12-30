@@ -3,6 +3,9 @@
   <img alt="trackfetch: текстовый файл с песнями на входе, MP3 с тегами и обложками на выходе" src=".github/assets/banner-light.ru.svg" width="100%">
 </picture>
 
+**Создайте офлайн-музыкальную библиотеку из текстового списка.** trackfetch находит подходящее аудио и сохраняет треки с метаданными и обложками. [Установка CLI](https://github.com/trackfetch/trackfetch#install) · [Приложение Android](https://github.com/trackfetch/trackfetch-android-gui/blob/main/README.ru.md)
+
+
 <p align="center">
   <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&label=release&labelColor=15122B&color=FFB547"></a>
   <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&label=pypi&labelColor=15122B&color=FFB547"></a>
