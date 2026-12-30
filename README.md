@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-light.svg" alt="trackfetch — Your music. Your files. Your library." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/banner-dark.svg">
+  <img alt="trackfetch: a text file of songs in, tagged MP3s with cover art out" src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/banner-light.svg" width="100%">
 </picture>
 
 # Build an offline music library
