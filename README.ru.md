@@ -308,7 +308,7 @@ color = auto
 color_theme = sunset
 ```
 
-Для обычного текста задайте `NO_COLOR=1` или `color = never`. Флаг
+Для обычного текста задай `NO_COLOR=1` или `color = never`. Флаг
 `--color always` перекрывает и `NO_COLOR`, и `TERM=dumb`.
 
 ### Источники метаданных
