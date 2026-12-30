@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trackfetch"
 version = "2.5.0"
-description = "Turn a text file of songs into tagged MP3s: Spotify metadata and cover art, best-match YouTube audio via yt-dlp."
+description = "Build an offline music library from a text list, with tags, cover art and lyrics."
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]

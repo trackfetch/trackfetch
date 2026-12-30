@@ -1,41 +1,36 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/banner-dark.svg">
-  <img alt="trackfetch: a text file of songs in, tagged MP3s with cover art out" src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-dark.svg">
+  <img src="https://raw.githubusercontent.com/trackfetch/trackfetch/03f838305c9b99ef86c356bc1bfe3123bf1939c3/.github/assets/hero-light.svg" alt="trackfetch — Your music. Your files. Your library." width="100%">
 </picture>
 
-**Build an offline music library from a text list.** trackfetch finds matching audio and saves tracks with metadata and cover art. [Install the CLI](#install) · [Android app](https://github.com/trackfetch/trackfetch-android-gui#readme)
+# Build an offline music library
+
+Turn a simple list of songs into an offline music library with metadata, cover art and lyrics when available. Trackfetch searches for matching audio on YouTube and can use SoundCloud as a fallback.
+
+**[Install desktop CLI](#install)** · **[Download for Android](https://github.com/trackfetch/trackfetch-android-gui/releases/latest)** · [Quick start](#quick-start) · [How it works](#how-it-works)
+
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
 
 <p align="center">
-  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&label=release&labelColor=15122B&color=FFB547"></a>
-  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&label=pypi&labelColor=15122B&color=FFB547"></a>
-  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&style=flat-square&label=build&labelColor=15122B"></a>
-  <a href="#install"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="#standalone-binary"><img alt="Linux, macOS and Windows on x86_64 and ARM64" src="https://img.shields.io/badge/linux%20%C2%B7%20macos%20%C2%B7%20windows-x86__64%20%2B%20arm64-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="https://github.com/trackfetch/trackfetch/blob/master/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&labelColor=15122B"></a>
-  <a href="https://gitdiagram.com/trackfetch/trackfetch?utm_source=readme&utm_medium=badge"><img alt="Architecture diagram" src="https://gitdiagram.com/diagram-badge.svg"></a>
+  <a href="https://github.com/trackfetch/trackfetch/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/trackfetch/trackfetch?style=flat-square&amp;label=release&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://pypi.org/project/trackfetch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/trackfetch?style=flat-square&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/trackfetch/trackfetch/release.yml?branch=master&amp;style=flat-square&amp;label=build&amp;labelColor=15122B&amp;color=FFB547"></a>
+  <a href="https://github.com/trackfetch/trackfetch/blob/master/LICENSE"><img alt="GPL-3.0-or-later license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-FFB547?style=flat-square&amp;labelColor=15122B"></a>
 </p>
 
-<p align="center">
-  <b>English</b> · <a href="https://github.com/trackfetch/trackfetch/blob/master/README.uk.md">Українська</a> · <a href="https://github.com/trackfetch/trackfetch/blob/master/README.ru.md">Русский</a>
-</p>
+## One list, a library of files
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#playlists-from-streaming-services">Playlists from streaming services</a> ·
-  <a href="#usage">Usage</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#troubleshooting">Troubleshooting</a>
-</p>
+Write one `Artist - Title` per line. Trackfetch looks up a match, saves the audio and adds available metadata, cover art and lyrics. Stop and resume a long list without starting over.
 
-<br>
+<img src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/demo.svg" alt="See the terminal demo" width="100%">
 
-<img alt="Terminal recording: trackfetch skips two songs that are already downloaded, finds Daft Punk - One More Time on Spotify, scores five YouTube results, downloads the best one and saves a tagged MP3" src="https://raw.githubusercontent.com/trackfetch/trackfetch/master/.github/assets/demo.svg" width="100%">
+- **Choose a format** — MP3, M4A or Opus; choose the format that suits your player.
+- **No Spotify key required** — The default iTunes metadata source works without credentials. Spotify is optional.
+- **Built for batches** — Completed tracks and failures are logged so you can resume and troubleshoot.
 
-<br>
-
-trackfetch reads a plain text file with one `Artist - Title` per line. For every song it looks up metadata and cover art in the configured free sources, picks the best-matching audio on YouTube, and saves an MP3 with complete ID3 tags. Runs are resumable, so you can stop a 1,000-song list at any point and pick it up later.
+<details>
+<summary>More details about matching and formats</summary>
 
 - **Configurable metadata.** Use iTunes (the default), Deezer, MusicBrainz, VocaDB and optional Spotify. Put them in any priority order with `-s`, or turn them off one by one.
 - **Album art.** Artwork comes from the winning metadata source, then the Cover Art Archive for MusicBrainz, then the YouTube thumbnail. It is downscaled to at most 640×640 and re-encoded when it is larger than 100 KiB.
@@ -46,9 +41,19 @@ trackfetch reads a plain text file with one `Artist - Title` per line. For every
 - **Any alphabet.** Cyrillic and other non-Latin titles are matched correctly and kept in filenames. Characters that are illegal in filenames are replaced.
 - **No Python needed.** Standalone binaries for Linux, macOS and Windows on x86_64 and ARM64.
 
+</details>
+
+## FAQ
+
+**Does trackfetch download audio from Spotify?** No. Spotify is an optional metadata source; audio comes from the configured music sources.
+
+**Do I need to type every song?** You can use an exported text list; see [playlists from streaming services](#playlists-from-streaming-services).
+
+**Will every match be correct?** No matching system is perfect. Review results, especially for ambiguous titles.
+
 ## Install
 
-Pick one. Homebrew and Nix also install yt-dlp, FFmpeg and Deno for you; with the other methods, install them yourself ([see below](#dependencies)). The default iTunes source needs no API key. A free Spotify API key is optional and only needed if you select Spotify ([set it up below](#spotify-credentials)).
+Homebrew and Nix provide the required tools; standalone archives bundle them. With pipx or a source install, install the tools separately ([dependencies](#dependencies)). The default iTunes source needs no API key. A free Spotify API key is optional and only needed if you select Spotify ([set it up below](#spotify-credentials)).
 
 ### Homebrew
 
@@ -739,6 +744,9 @@ Raise `--delay`, for example to `3`. Stopped runs continue where they left off.
 
 </details>
 
+<details>
+<summary>Advanced: bridge and MCP server</summary>
+
 ## Bridge and MCP server
 
 ### Python bridge
@@ -819,6 +827,8 @@ Example MCP client configuration:
   }
 }
 ```
+
+</details>
 
 ## Development
 
