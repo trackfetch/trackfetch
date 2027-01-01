@@ -1,6 +1,6 @@
 mcp>=1.0
 mutagen>=1.47
-Pillow>=10.0
+Pillow>=12.3.0
 requests>=2.31
 spotipy>=2.23
 Unidecode>=1.3
